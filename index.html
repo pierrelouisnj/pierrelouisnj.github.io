@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nick Pierrelouis, D.Sc. | Privacy-preserving ML and post-quantum migration</title>
+<meta name="description" content="Nick Pierrelouis, D.Sc., CISSP. Research on differential privacy in healthcare machine learning and on post-quantum migration.">
+<link rel="preload" href="fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  /* Fonts are served from this site (SIL Open Font License, see fonts/) */
+  @font-face { font-family: "VT323"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/vt323-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2"); }
+  :root {
+    --room: #0d0803;
+    --bezel: #2b2116;
+    --bezel-hi: #3a2d1e;
+    --screen: #1b1207;
+    --amber: #ffb547;
+    --amber-hi: #ffd590;
+    --amber-mid: #d99a45;
+    --amber-dim: #a8783a;
+    --amber-faint: #4f3815;
+    --amber-wash: rgba(255,181,71,.07);
+    --glow: 0 0 5px rgba(255,170,40,.45), 0 0 14px rgba(255,150,20,.12);
+    --head: "VT323", ui-monospace, monospace;
+    --body: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--room); }
+  body {
+    margin: 0; min-height: 100vh; padding: 2.5rem 1rem 3rem;
+    background: radial-gradient(ellipse 90% 70% at 50% 30%, #22170a 0%, var(--room) 70%);
+    color: var(--amber); font-family: var(--body); font-size: 16px; line-height: 1.75;
+  }
+  ::selection { background: var(--amber); color: var(--screen); }
+  a { color: var(--amber-hi); text-underline-offset: 3px; }
+  a:hover { background: var(--amber); color: var(--screen); text-decoration: none; text-shadow: none; }
+  :focus-visible { outline: 2px solid var(--amber-hi); outline-offset: 3px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 1rem; top: 1rem; background: var(--amber); color: var(--screen); padding: .4rem .8rem; z-index: 50; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- Monitor ---------- */
+  .monitor { max-width: 1000px; margin: 0 auto; padding: 18px; border-radius: 30px;
+    background: linear-gradient(160deg, var(--bezel-hi), var(--bezel) 40%, #1d160d);
+    box-shadow: 0 30px 80px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,220,160,.08); }
+  .crt { position: relative; border-radius: 20px; overflow: hidden; background: var(--screen);
+    padding: 2.4rem 3rem 2.6rem; text-shadow: var(--glow);
+    box-shadow: inset 0 0 120px rgba(0,0,0,.7), inset 0 0 30px rgba(255,170,40,.05); }
+  .crt::before { /* phosphor bloom */
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+    background: radial-gradient(ellipse at 50% 40%, rgba(255,180,70,.06), transparent 65%); }
+  .crt::after { /* scanlines */
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+    background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0,0,0,.2) 2px 3px); }
+  .chin { display: flex; justify-content: space-between; align-items: center; padding: 12px 10px 0;
+    font-family: var(--head); font-size: 1.05rem; color: #6d5737; letter-spacing: .15em; }
+  .led { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px var(--amber); display: inline-block; margin-right: .5rem; vertical-align: 1px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .crt { animation: flicker 7s infinite; }
+    @keyframes flicker { 0%, 95%, 100% { opacity: 1; } 96% { opacity: .95; } 97% { opacity: 1; } 98% { opacity: .97; } }
+  }
+
+  /* ---------- Boot ---------- */
+  #boot { position: absolute; inset: 0; z-index: 10; background: var(--screen); padding: 2.4rem 3rem;
+    font-family: var(--head); font-size: 1.45rem; line-height: 1.35; color: var(--amber); transition: opacity .5s; }
+  #boot.gone { opacity: 0; pointer-events: none; }
+  #boot .skiphint { color: var(--amber-dim); font-size: 1.1rem; margin-top: 1rem; }
+
+  /* ---------- Type ---------- */
+  .status { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem;
+    font-family: var(--head); font-size: 1.3rem; color: var(--amber-dim);
+    border-bottom: 1px solid var(--amber-faint); padding-bottom: .5rem; margin-bottom: 2rem; }
+  h1, h2, h3 { font-family: var(--head); font-weight: 400; margin: 0; line-height: 1.05; }
+  h1 { font-size: clamp(3rem, 8.5vw, 5.4rem); color: var(--amber-hi); letter-spacing: .01em; }
+  h3 { font-size: 1.65rem; color: var(--amber-hi); }
+  p { margin: 0 0 1rem; }
+  .dim { color: var(--amber-dim); }
+  .prompt-line { margin: 0 0 .5rem; font-weight: 600; }
+  .prompt { color: var(--amber-dim); font-weight: 400; }
+
+  .rule { display: flex; align-items: center; gap: 1rem; margin: 3.6rem 0 1.4rem;
+    font-family: var(--head); font-size: 1.6rem; color: var(--amber-hi); }
+  .rule::before { content: ""; width: 1.6rem; border-top: 2px solid var(--amber-dim); }
+  .rule::after { content: ""; flex: 1; border-top: 2px solid var(--amber-faint); }
+  .rule .n { color: var(--amber-dim); }
+
+  /* ---------- Hero ---------- */
+  .hero-grid { display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: end; }
+  .tagline { font-size: 1.12rem; margin-top: .8rem; max-width: 58ch; }
+  .creds { color: var(--amber-dim); font-size: .95rem; }
+  .hero-tools { margin: 1rem 0 1.4rem; display: grid; gap: .55rem; font-size: .95rem; }
+  .typer { font-size: 1.15rem; color: var(--amber-hi); min-height: 1.6em; }
+  .typer .caret { display: inline-block; width: .55em; height: 1em; background: var(--amber); vertical-align: -.12em; margin-left: .1em; box-shadow: var(--glow); }
+  @media (prefers-reduced-motion: no-preference) { .typer .caret { animation: blink 1.1s steps(1) infinite; } }
+  .eps { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; color: var(--amber-dim); }
+  .eps label { color: var(--amber-dim); }
+  .eps output { color: var(--amber-hi); font-weight: 600; min-width: 5.5ch; }
+  .eps .note { font-size: .85rem; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 220px; max-width: 50vw; height: 22px; background: transparent; cursor: pointer; }
+  input[type=range]::-webkit-slider-runnable-track { height: 2px; background: var(--amber-dim); }
+  input[type=range]::-moz-range-track { height: 2px; background: var(--amber-dim); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; background: var(--amber); box-shadow: 0 0 8px rgba(255,170,40,.7); border: none; }
+  input[type=range]::-moz-range-thumb { width: 14px; height: 14px; background: var(--amber); border: none; border-radius: 0; box-shadow: 0 0 8px rgba(255,170,40,.7); }
+  .kex { color: var(--amber-dim); white-space: pre-wrap; cursor: pointer; }
+  .kex .bar { color: var(--amber-hi); }
+  .kex .ok { color: var(--amber-hi); font-weight: 600; }
+  #name .n { color: var(--amber); }
+
+  /* ---------- SVG shared ---------- */
+  svg text { font-family: var(--body); fill: var(--amber); }
+  .ico { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- Map ---------- */
+  .map-wrap { margin-top: .5rem; }
+  #map { width: 100%; height: auto; display: block; overflow: visible; }
+  #map .edge { fill: none; stroke: var(--amber-dim); stroke-width: 1.6; }
+  #map .edge.flow { stroke: var(--amber); stroke-dasharray: 3 9; opacity: .9; }
+  @media (prefers-reduced-motion: no-preference) {
+    #map .edge.flow { animation: flow 1.6s linear infinite; }
+    @keyframes flow { to { stroke-dashoffset: -24; } }
+  }
+  #map .node rect { fill: var(--screen); stroke: var(--amber-dim); stroke-width: 1.5; rx: 6; }
+  #map .node.branch rect { stroke: var(--amber); stroke-width: 2; fill: #241808; }
+  #map .node.root rect { stroke: var(--amber-hi); stroke-width: 2.5; fill: #2c1d09; }
+  #map .node { color: var(--amber); cursor: pointer; }
+  #map .node .t { font-size: 14px; font-weight: 600; fill: var(--amber-hi); }
+  #map .node .s { font-size: 11.5px; fill: var(--amber-dim); }
+  #map .node.branch .t { font-size: 15px; }
+  #map .node:hover rect, #map .node:focus rect { fill: var(--amber); }
+  #map .node:hover text, #map .node:focus text { fill: var(--screen); }
+  #map .node:hover, #map .node:focus { color: var(--screen); outline: none; }
+  #map .cluster { font-family: var(--head); font-size: 19px; fill: var(--amber-dim); letter-spacing: .08em; }
+  .map-note { color: var(--amber-dim); font-size: .9rem; margin-top: .6rem; }
+
+  /* ---------- Pipeline ---------- */
+  .pipe { border: 1px solid var(--amber-faint); background: rgba(0,0,0,.18); padding: 1.2rem 1.2rem 1rem; border-radius: 6px; }
+  #pipe { width: 100%; height: auto; display: block; }
+  #pipe .stage rect { fill: #201507; stroke: var(--amber-faint); stroke-width: 1.5; transition: stroke .3s, fill .3s; }
+  #pipe .stage { color: var(--amber-dim); transition: color .3s; }
+  #pipe .stage text { fill: var(--amber-dim); transition: fill .3s; font-size: 14px; font-weight: 600; text-anchor: middle; }
+  #pipe .stage .num { font-family: var(--head); font-size: 18px; font-weight: 400; }
+  #pipe .stage.on rect { stroke: var(--amber-hi); fill: #2e1f0a; }
+  #pipe .stage.on { color: var(--amber-hi); }
+  #pipe .stage.on text { fill: var(--amber-hi); }
+  #pipe .lane { stroke: var(--amber-faint); stroke-width: 2; stroke-dasharray: 2 6; }
+  #pipe .arrow { fill: none; stroke: var(--amber-dim); stroke-width: 1.6; }
+  #pipe .dot { fill: var(--amber-hi); }
+  #pipe .dot.noisy { fill: none; stroke: var(--amber); stroke-width: 1.5; }
+  #pipe .monitor-wave { fill: none; stroke: currentColor; stroke-width: 1.8; }
+  @media (prefers-reduced-motion: no-preference) {
+    #pipe .monitor-wave { stroke-dasharray: 60; animation: wave 1.4s linear infinite; }
+    @keyframes wave { from { stroke-dashoffset: 60; } to { stroke-dashoffset: -60; } }
+  }
+  .pipe-ctrl { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .9rem; }
+  .pipe-cap { min-height: 4.8em; margin-top: .9rem; border-left: 2px solid var(--amber); padding: .1rem 0 .1rem 1rem; }
+  .pipe-cap b { font-family: var(--head); font-weight: 400; font-size: 1.45rem; color: var(--amber-hi); display: block; line-height: 1.1; margin-bottom: .2rem; }
+
+  button.btn { font-family: var(--body); font-size: .88rem; font-weight: 600; cursor: pointer;
+    background: transparent; color: var(--amber-hi); border: 1px solid var(--amber-dim); padding: .3rem .8rem; text-shadow: var(--glow); }
+  button.btn:hover, button.btn[aria-pressed="true"] { background: var(--amber); color: var(--screen); text-shadow: none; border-color: var(--amber); }
+
+  /* ---------- Projects ---------- */
+  details.proj { border-top: 1px solid var(--amber-faint); }
+  details.proj:last-of-type { border-bottom: 1px solid var(--amber-faint); }
+  details.proj > summary { list-style: none; cursor: pointer; padding: .85rem .6rem;
+    display: grid; grid-template-columns: 2rem 7.2rem 1fr auto; gap: .9rem; align-items: center; }
+  details.proj > summary::-webkit-details-marker { display: none; }
+  summary svg { width: 24px; height: 24px; color: var(--amber); }
+  summary .perm { color: var(--amber-dim); font-size: .82rem; }
+  summary .name { font-weight: 600; color: var(--amber-hi); }
+  summary .desc { color: var(--amber-dim); font-size: .9rem; display: block; font-weight: 400; line-height: 1.5; }
+  summary .act { font-family: var(--head); font-size: 1.25rem; color: var(--amber-dim); }
+  details.proj > summary:hover, details.proj[open] > summary { background: var(--amber-wash); }
+  details.proj[open] > summary .act::before { content: "[ close ]"; }
+  details.proj:not([open]) > summary .act::before { content: "[ open ]"; }
+  .proj-body { padding: .8rem .6rem 1.8rem 1.4rem; margin-left: 1.5rem; border-left: 2px solid var(--amber-faint); }
+
+  .box { border: 1px solid var(--amber-dim); padding: 1.1rem 1.2rem; margin: 1.3rem 0; border-radius: 4px; }
+  .box-title { font-family: var(--head); font-size: 1.3rem; color: var(--amber-dim); margin: -1.85rem 0 .3rem; background: var(--screen); display: inline-block; padding: 0 .4rem; }
+  pre.out { font-family: var(--body); font-size: .88rem; margin: .7rem 0 0; white-space: pre-wrap; min-height: 1.2em; }
+  .cite { font-size: .93rem; border-left: 2px solid var(--amber-faint); padding-left: .9rem; }
+  .links { display: flex; gap: 1.4rem; flex-wrap: wrap; margin-top: .6rem; }
+  .links a::before { content: "> "; }
+  .todo { background: var(--amber-faint); color: var(--amber-hi); padding: 0 .3rem; }
+
+  /* ---------- CLI ---------- */
+  .cli { margin-top: 3rem; display: flex; align-items: center; gap: .6rem; font-weight: 600; }
+  .cli label { color: var(--amber-dim); font-weight: 400; white-space: nowrap; }
+  .cli input { flex: 1; min-width: 0; background: transparent; border: none; border-bottom: 1px dashed var(--amber-faint);
+    color: var(--amber-hi); font: inherit; text-shadow: var(--glow); caret-color: var(--amber); padding: .2rem 0; }
+  .cli input:focus { outline: none; border-bottom-color: var(--amber); }
+  .cursor { display: inline-block; width: .6em; height: 1.1em; background: var(--amber); vertical-align: -.2em; box-shadow: var(--glow); }
+  @media (prefers-reduced-motion: no-preference) { .cursor { animation: blink 1.1s steps(1) infinite; } @keyframes blink { 50% { opacity: 0; } } }
+  .hint { color: var(--amber-dim); font-size: .86rem; margin-top: .4rem; }
+
+  footer { max-width: 1000px; margin: 1.6rem auto 0; text-align: center; color: #5b4627; font-size: .82rem; }
+
+  @media (max-width: 720px) {
+    body { padding: .8rem .4rem 2rem; font-size: 15px; }
+    .monitor { padding: 9px; border-radius: 18px; }
+    .crt { padding: 1.4rem 1.1rem 1.8rem; border-radius: 12px; }
+    #boot { padding: 1.4rem 1.1rem; font-size: 1.15rem; }
+    .hero-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 2.6rem; }
+    .kex { font-size: .8rem; }
+    details.proj > summary { grid-template-columns: 1.6rem 1fr auto; }
+    summary .perm { display: none; }
+    .proj-body { margin-left: .3rem; padding-left: .9rem; }
+    pre.out { white-space: pre; overflow-x: auto; font-size: .76rem; }
+    .map-scroll, .pipe-scroll { overflow-x: auto; }
+    #map { min-width: 760px; }
+    #pipe { min-width: 640px; }
+    .chin span:last-child { display: none; }
+  }
+
+  /* ---------- Mascot ---------- */
+  .crt { padding-bottom: 4rem; }
+  .shroom { position: absolute; bottom: 8px; left: 2%; z-index: 4; width: 34px; height: 34px; cursor: pointer; background: none; border: 0; padding: 0; }
+  .shroom svg { width: 34px; height: 34px; display: block; filter: drop-shadow(0 0 4px rgba(255,170,40,.55)); }
+  .shroom .say { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-family: var(--body); font-size: .75rem;
+    background: var(--screen); color: var(--amber-hi); border: 1px solid var(--amber-dim); padding: .1rem .45rem; opacity: 0; transition: opacity .25s; pointer-events: none; }
+  .shroom.talk .say { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .shroom { animation: walk 46s linear infinite; }
+    .shroom svg { animation: hop .5s ease-in-out infinite alternate; }
+    .shroom.dance svg { animation: dance .25s ease-in-out infinite alternate; }
+    @keyframes walk { 0% { left: 2%; } 49.9% { left: 93%; transform: scaleX(1); } 50% { left: 93%; transform: scaleX(-1); } 99.9% { left: 2%; transform: scaleX(-1); } 100% { left: 2%; transform: scaleX(1); } }
+    @keyframes hop { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+    @keyframes dance { from { transform: rotate(-14deg) translateY(0); } to { transform: rotate(14deg) translateY(-5px); } }
+  }
+  @media (prefers-reduced-motion: reduce) { .shroom { left: auto; right: 3%; } }
+  .shroom:hover .say { opacity: 1; }
+
+  /* ---------- Game window ---------- */
+  .modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(8,5,2,.78); padding: 1rem; }
+  .modal[hidden] { display: none; }
+  .modal-win { width: min(560px, 100%); background: var(--screen); border: 2px solid var(--amber-dim); border-radius: 10px; padding: 1rem 1.2rem 1.3rem;
+    color: var(--amber); text-shadow: var(--glow); box-shadow: 0 20px 60px rgba(0,0,0,.7), inset 0 0 50px rgba(0,0,0,.5); font-size: .95rem; }
+  .modal-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-bottom: 1px solid var(--amber-faint); padding-bottom: .5rem; margin-bottom: .9rem; }
+  .modal-bar span { font-family: var(--head); font-size: 1.5rem; color: var(--amber-hi); }
+  .g-row { display: flex; flex-wrap: wrap; gap: .6rem; margin: .8rem 0; }
+  .g-meter { font-family: var(--body); white-space: pre; color: var(--amber-hi); }
+  .g-big { font-family: var(--head); font-size: 2rem; color: var(--amber-hi); line-height: 1.1; }
+  .g-feedback { min-height: 1.6em; color: var(--amber-hi); }
+  .g-small { font-size: .82rem; color: var(--amber-dim); }
+  #snake { width: 100%; height: auto; display: block; background: #140d05; border: 1px solid var(--amber-faint); image-rendering: pixelated; }
+  .pad { display: grid; grid-template-columns: repeat(3, 3rem); gap: .3rem; justify-content: center; margin-top: .7rem; }
+  .pad button { height: 2.4rem; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Icon library -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-term" viewBox="0 0 24 24"><g class="ico"><rect x="2.5" y="4" width="19" height="16" rx="2"/><polyline points="6.5,9.5 9.5,12 6.5,14.5"/><line x1="11.5" y1="15" x2="17" y2="15"/></g></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><g class="ico"><rect x="2.5" y="3.5" width="19" height="13" rx="1.5"/><polyline points="4.5,10 8,10 9.5,6.5 12,13.5 13.5,10 19.5,10"/><line x1="9" y1="20.5" x2="15" y2="20.5"/><line x1="12" y1="16.5" x2="12" y2="20.5"/></g></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><g class="ico"><path d="M6 2.5h8.5l4 4v15H6z"/><polyline points="14.5,2.5 14.5,6.5 18.5,6.5"/><line x1="9" y1="11" x2="15.5" y2="11"/><line x1="9" y1="14.5" x2="15.5" y2="14.5"/><line x1="9" y1="18" x2="13" y2="18"/></g></symbol>
+    <symbol id="i-journal" viewBox="0 0 24 24"><g class="ico"><rect x="4" y="3" width="16" height="18" rx="1"/><line x1="7.5" y1="7" x2="16.5" y2="7"/><rect x="7.5" y="10" width="4" height="4"/><line x1="13.5" y1="10.5" x2="16.5" y2="10.5"/><line x1="13.5" y1="13.5" x2="16.5" y2="13.5"/><line x1="7.5" y1="17" x2="16.5" y2="17"/></g></symbol>
+    <symbol id="i-podium" viewBox="0 0 24 24"><g class="ico"><rect x="3" y="3" width="18" height="11" rx="1"/><polyline points="6,11 9,8 12,10 16,6"/><line x1="12" y1="14" x2="12" y2="20"/><line x1="8" y1="20.5" x2="16" y2="20.5"/></g></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><g class="ico"><polyline points="8,7 3,12 8,17"/><polyline points="16,7 21,12 16,17"/><line x1="13.5" y1="5" x2="10.5" y2="19"/></g></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><g class="ico"><path d="M3 5c3-1.5 6-1.5 9 0v15c-3-1.5-6-1.5-9 0z"/><path d="M21 5c-3-1.5-6-1.5-9 0v15c3-1.5 6-1.5 9 0z"/></g></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><g class="ico"><rect x="5" y="11" width="14" height="10" rx="1.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/><line x1="12" y1="15" x2="12" y2="17.5"/></g></symbol>
+    <symbol id="i-atom" viewBox="0 0 24 24"><g class="ico"><ellipse cx="12" cy="12" rx="9.5" ry="3.8"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.3"/></g></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><g class="ico"><path d="M12 2.5l8 3.5v6c0 5-3.5 8.3-8 9.5-4.5-1.2-8-4.5-8-9.5V6z"/><path d="M8 12.5c1-1.5 2-1.5 3 0s2 1.5 3 0 2-1.5 3 0"/></g></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g class="ico"><circle cx="10" cy="10" r="6.5"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="7" y1="10" x2="13" y2="10"/></g></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><g class="ico"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="1.5" x2="12" y2="5.5"/><line x1="12" y1="18.5" x2="12" y2="22.5"/><line x1="1.5" y1="12" x2="5.5" y2="12"/><line x1="18.5" y1="12" x2="22.5" y2="12"/></g></symbol>
+    <symbol id="i-device" viewBox="0 0 24 24"><g class="ico"><rect x="5" y="2.5" width="14" height="19" rx="2"/><polyline points="7.5,10 9.5,10 10.5,8 12,12.5 13,10 16.5,10"/><polyline points="9.5,16 11.3,17.8 14.8,14.3"/></g></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><g class="ico"><circle cx="8" cy="12" r="4.5"/><line x1="12.5" y1="12" x2="21.5" y2="12"/><line x1="18" y1="12" x2="18" y2="15.5"/><line x1="21" y1="12" x2="21" y2="14.5"/></g></symbol>
+  </defs>
+</svg>
+
+<div class="monitor">
+<main class="crt" id="main">
+
+  <div id="boot" aria-hidden="true"><div id="boot-lines"></div><div class="skiphint">press any key to skip</div></div>
+
+  <div class="status" aria-hidden="true">
+    <span>PIERRELOUIS-TERM v2.0</span>
+    <span id="clock">--:--</span>
+  </div>
+
+  <!-- ===== HERO ===== -->
+  <p class="prompt-line"><span class="prompt">nick@research:~$</span> whoami</p>
+  <h1 aria-label="Nick Pierrelouis, D.Sc."><span id="name" aria-hidden="true">Nick Pierrelouis, D.Sc.</span></h1>
+  <div class="hero-tools">
+    <div class="typer" aria-label="Research areas: differential privacy, healthcare machine learning, membership inference, post-quantum migration"><span aria-hidden="true">&gt; <span id="typer-text"></span><span class="caret"></span></span></div>
+    <div class="eps">
+      <label for="eps">privacy budget &epsilon;</label>
+      <input type="range" id="eps" min="0.5" max="10" step="0.5" value="10" aria-describedby="eps-note">
+      <output id="eps-val" for="eps">&epsilon; = 10.0</output>
+      <span class="note" id="eps-note">lower &epsilon; adds more noise to my name. That's differential privacy.</span>
+    </div>
+    <div class="kex" id="kex" role="button" tabindex="0" aria-label="Post-quantum key exchange animation. Select to replay."></div>
+  </div>
+  <p class="tagline">Cybersecurity researcher. I study what it takes to keep patient data private inside machine learning models, and how organizations should plan the move to post-quantum cryptography.</p>
+  <p class="creds">D.Sc. Cybersecurity, Marymount University &middot; CISSP &middot; Independent researcher, Virginia</p>
+
+  <!-- ===== MAP ===== -->
+  <h2 class="rule" id="map-h"><span class="n">01</span> research map</h2>
+  <p class="prompt-line"><span class="prompt">nick@research:~$</span> tree --graph</p>
+  <div class="map-wrap"><div class="map-scroll">
+  <svg id="map" viewBox="0 0 940 480" role="group" aria-labelledby="map-h">
+    <text class="cluster" x="20" y="28">PRIVACY IN HEALTHCARE ML</text>
+    <text class="cluster" x="930" y="151" text-anchor="end">POST-QUANTUM MIGRATION</text>
+    <path class="edge flow" d="M400 255 H380"/>
+    <path class="edge flow" d="M540 255 H555"/>
+    <path class="edge flow" d="M225 255 C200 255 205 75 180 75"/>
+    <path class="edge flow" d="M225 255 C200 255 205 165 180 165"/>
+    <path class="edge flow" d="M225 255 C200 255 205 255 180 255"/>
+    <path class="edge flow" d="M225 255 C200 255 205 345 180 345"/>
+    <path class="edge flow" d="M225 255 C200 255 205 435 180 435"/>
+    <path class="edge flow" d="M725 255 C745 255 740 195 760 195"/>
+    <path class="edge flow" d="M725 255 C745 255 740 325 760 325"/>
+    <g class="node root" tabindex="0" role="button" data-open="top" aria-label="Nick Pierrelouis, back to top">
+      <rect x="400" y="225" width="140" height="60"/>
+      <use href="#i-term" x="414" y="243" width="24" height="24"/>
+      <text class="t" x="446" y="252">~/nick</text>
+      <text class="s" x="446" y="270">all projects</text>
+    </g>
+    <g class="node branch" tabindex="0" role="button" data-open="iia" aria-label="Privacy branch: open the IIA paper">
+      <rect x="225" y="230" width="155" height="50"/>
+      <use href="#i-shield" x="237" y="243" width="24" height="24"/>
+      <text class="t" x="269" y="260">privacy/</text>
+    </g>
+    <g class="node branch" tabindex="0" role="button" data-open="book" aria-label="Post-quantum branch: open the book">
+      <rect x="555" y="230" width="170" height="50"/>
+      <use href="#i-atom" x="567" y="243" width="24" height="24"/>
+      <text class="t" x="599" y="260">post-quantum/</text>
+    </g>
+    <g class="node" tabindex="0" role="button" data-open="dissertation" aria-label="Open the dissertation">
+      <rect x="20" y="47" width="160" height="56"/>
+      <use href="#i-doc" x="30" y="63" width="24" height="24"/>
+      <text class="t" x="62" y="72">dissertation</text>
+      <text class="s" x="62" y="89">D.Sc., Marymount</text>
+    </g>
+    <g class="node" tabindex="0" role="button" data-open="iia" aria-label="Open the published paper and IIA framework">
+      <rect x="20" y="137" width="160" height="56"/>
+      <use href="#i-journal" x="30" y="153" width="24" height="24"/>
+      <text class="t" x="62" y="162">paper</text>
+      <text class="s" x="62" y="179">IIA · IIS 2026</text>
+    </g>
+    <g class="node" tabindex="0" role="button" data-open="abstract" aria-label="Open the extended abstract">
+      <rect x="20" y="227" width="160" height="56"/>
+      <use href="#i-doc" x="30" y="243" width="24" height="24"/>
+      <text class="t" x="62" y="252">abstract</text>
+      <text class="s" x="62" y="269">IACIS 2025</text>
+    </g>
+    <g class="node" tabindex="0" role="button" data-open="talks" aria-label="Open talks">
+      <rect x="20" y="317" width="160" height="56"/>
+      <use href="#i-podium" x="30" y="333" width="24" height="24"/>
+      <text class="t" x="62" y="342">talks</text>
+      <text class="s" x="62" y="359">IACIS 2025</text>
+    </g>
+    <g class="node" tabindex="0" role="button" data-open="experiments" aria-label="Open experiments and code">
+      <rect x="20" y="407" width="160" height="56"/>
+      <use href="#i-code" x="30" y="423" width="24" height="24"/>
+      <text class="t" x="62" y="432">experiments</text>
+      <text class="s" x="62" y="449">code on GitHub</text>
+    </g>
+    <g class="node" tabindex="0" role="button" data-open="book" aria-label="Open the book">
+      <rect x="760" y="167" width="170" height="56"/>
+      <use href="#i-book" x="770" y="183" width="24" height="24"/>
+      <text class="t" x="802" y="192">book</text>
+      <text class="s" x="802" y="209">2026</text>
+    </g>
+    <g class="node" tabindex="0" role="button" data-open="review" aria-label="Open papers in review">
+      <rect x="760" y="297" width="170" height="56"/>
+      <use href="#i-lock" x="770" y="313" width="24" height="24"/>
+      <text class="t" x="802" y="322">in-review</text>
+      <text class="s" x="802" y="339">privacy + PQC</text>
+    </g>
+  </svg>
+  </div>
+  <p class="map-note">Select any box to open that project.</p>
+  </div>
+
+  <!-- ===== PIPELINE ===== -->
+  <h2 class="rule" id="pipe-h"><span class="n">02</span> how the IIA framework works</h2>
+  <p class="prompt-line"><span class="prompt">nick@research:~$</span> ./iia --animate</p>
+  <div class="pipe">
+    <div class="pipe-scroll">
+    <svg id="pipe" viewBox="0 0 920 270" role="img" aria-labelledby="pipe-h pipe-desc">
+      <desc id="pipe-desc">Patient data from medical devices flows through three stages: Investigation, Implementation, where calibrated noise is added, and Assessment, where the model is attacked. The protected model is then deployed.</desc>
+      <line class="lane" x1="40" y1="215" x2="880" y2="215"/>
+      <g id="dots"></g>
+
+      <g class="stage" data-s="0">
+        <rect x="20" y="40" width="140" height="130" rx="8"/>
+        <rect x="58" y="62" width="64" height="44" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <polyline class="monitor-wave" points="62,86 74,86 79,74 86,98 91,86 118,86"/>
+        <line x1="90" y1="106" x2="90" y2="116" stroke="currentColor" stroke-width="1.8"/>
+        <line x1="78" y1="117" x2="102" y2="117" stroke="currentColor" stroke-width="1.8"/>
+        <text x="90" y="145">patient data</text>
+        <text class="num" x="90" y="162">00</text>
+      </g>
+      <path class="arrow" d="M163 105 H195 M188 99 L195 105 L188 111"/>
+      <g class="stage" data-s="1">
+        <rect x="200" y="40" width="140" height="130" rx="8"/>
+        <use href="#i-search" x="246" y="60" width="48" height="48"/>
+        <text x="270" y="145">investigation</text>
+        <text class="num" x="270" y="162">01</text>
+      </g>
+      <path class="arrow" d="M343 105 H375 M368 99 L375 105 L368 111"/>
+      <g class="stage" data-s="2">
+        <rect x="380" y="40" width="140" height="130" rx="8"/>
+        <use href="#i-shield" x="426" y="60" width="48" height="48"/>
+        <text x="450" y="145">implementation</text>
+        <text class="num" x="450" y="162">02 &middot; &#949;</text>
+      </g>
+      <path class="arrow" d="M523 105 H555 M548 99 L555 105 L548 111"/>
+      <g class="stage" data-s="3">
+        <rect x="560" y="40" width="140" height="130" rx="8"/>
+        <use href="#i-target" x="606" y="60" width="48" height="48"/>
+        <text x="630" y="145">assessment</text>
+        <text class="num" x="630" y="162">03</text>
+      </g>
+      <path class="arrow" d="M703 105 H735 M728 99 L735 105 L728 111"/>
+      <g class="stage" data-s="4">
+        <rect x="740" y="40" width="160" height="130" rx="8"/>
+        <use href="#i-device" x="796" y="60" width="48" height="48"/>
+        <text x="820" y="145">deployed model</text>
+        <text class="num" x="820" y="162">&#10003;</text>
+      </g>
+      <text x="200" y="250" font-size="12" style="fill:var(--amber-dim)">&#9679; raw record</text>
+      <text x="340" y="250" font-size="12" style="fill:var(--amber-dim)">&#9675; record after calibrated noise</text>
+    </svg>
+    </div>
+    <div class="pipe-ctrl" role="group" aria-label="Pipeline controls">
+      <button class="btn" type="button" id="pipe-play" aria-pressed="true">pause</button>
+      <button class="btn" type="button" data-step="0">00 data</button>
+      <button class="btn" type="button" data-step="1">01 investigate</button>
+      <button class="btn" type="button" data-step="2">02 implement</button>
+      <button class="btn" type="button" data-step="3">03 assess</button>
+      <button class="btn" type="button" data-step="4">deploy</button>
+    </div>
+    <div class="pipe-cap" id="pipe-cap"></div>
+  </div>
+
+  <!-- ===== PROJECTS ===== -->
+  <h2 class="rule" id="projects"><span class="n">03</span> projects</h2>
+  <p class="prompt-line"><span class="prompt">nick@research:~$</span> ls -l projects/</p>
+
+  <details class="proj" id="dissertation">
+    <summary>
+      <svg aria-hidden="true"><use href="#i-doc"/></svg>
+      <span class="perm">drwxr-xr-x</span>
+      <span class="name">dissertation/ <span class="desc">D.Sc. dissertation: tuning differential privacy for healthcare models on medical device data</span></span>
+      <span class="act" aria-hidden="true"></span>
+    </summary>
+    <div class="proj-body">
+      <h3>Optimizing Differential Privacy Parameters in Machine Learning Healthcare Models: Implementation and Pre-Deployment for Medical Device Data</h3>
+      <p class="dim">D.Sc. dissertation &middot; Marymount University</p>
+      <div class="links" style="margin:0 0 1rem">
+        <a href="https://www.proquest.com/openview/bd4e9d3e30d165754ee47b92817bdc99/1?pq-origsite=gscholar&amp;cbl=18750&amp;diss=y">Read on ProQuest</a>
+        <a href="https://github.com/pierrelouisnj/dp-mlhm-dissertation">Code on GitHub</a>
+      </div>
+      <p>How to choose differential privacy settings, the mechanism and the privacy budget, for machine learning models trained on data from medical devices, and how to check those settings before the model is deployed.</p>
+    </div>
+  </details>
+
+  <details class="proj" id="iia">
+    <summary>
+      <svg aria-hidden="true"><use href="#i-journal"/></svg>
+      <span class="perm">-rw-r--r--</span>
+      <span class="name">iia-framework.paper <span class="desc">Published paper, Issues in Information Systems 2026: the IIA framework</span></span>
+      <span class="act" aria-hidden="true"></span>
+    </summary>
+    <div class="proj-body">
+      <h3>Protecting Healthcare Machine Learning from Membership Inference: An Evaluation of Differential Privacy</h3>
+      <p class="dim">Pierrelouis, N., &amp; Liu, X. (2026). <i>Issues in Information Systems, 27</i>(1), 181&ndash;195.</p>
+      <div class="links" style="margin:0 0 1rem">
+        <a href="https://doi.org/10.48009/1_iis_2026_113">Read the paper (DOI)</a>
+        <a href="https://github.com/pierrelouisnj/dp-cardiac-mia">Code on GitHub</a>
+        <a href="https://doi.org/10.5281/zenodo.25096113">Slides (Zenodo)</a>
+      </div>
+      <p>Machine learning models can reveal whether a patient's records were used to train them. Differential privacy prevents that, but only if someone picks the right mechanism, puts the noise in the right place and chooses a sensible privacy budget. The paper's IIA framework (Investigation, Implementation, Assessment) is a step-by-step procedure for making those choices.</p>
+
+      <div class="box">
+        <span class="box-title">TRY IT</span>
+        <p>Rerun the headline result: a Naive Bayes model at privacy budget &epsilon; = 1.0, 5 seeds.</p>
+        <button class="btn" type="button" data-run="iia">./run_experiment --epsilon 1.0</button>
+        <pre class="out" id="out-iia" aria-live="polite"></pre>
+      </div>
+
+      <p>The lesson for practice: where the noise goes matters more than how much. Noise on the model's statistics kept almost all of its accuracy; noise on the input features left it no better than always guessing the most common class.</p>
+    </div>
+  </details>
+
+  <details class="proj" id="abstract">
+    <summary>
+      <svg aria-hidden="true"><use href="#i-doc"/></svg>
+      <span class="perm">-rw-r--r--</span>
+      <span class="name">balancing-privacy-utility.abstract <span class="desc">Extended abstract, Proceedings of the 65th IACIS International Conference, 2025</span></span>
+      <span class="act" aria-hidden="true"></span>
+    </summary>
+    <div class="proj-body">
+      <h3>Balancing Privacy and Utility: Strategies for Differential Privacy in Healthcare Machine Learning Models</h3>
+      <p class="dim">Extended abstract &middot; Proceedings of the 65th IACIS International Conference, 2025</p>
+      <div class="links" style="margin:0 0 1rem">
+        <a href="https://zenodo.org/records/17503720">Read the abstract (Zenodo)</a>
+        <a href="https://doi.org/10.5281/zenodo.25096209">Slides (Zenodo)</a>
+      </div>
+      <p>The conference version of my work on choosing differential privacy settings for healthcare models: how to keep a model useful while still protecting the patients in its training data.</p>
+    </div>
+  </details>
+
+  <details class="proj" id="talks">
+    <summary>
+      <svg aria-hidden="true"><use href="#i-podium"/></svg>
+      <span class="perm">drwxr-xr-x</span>
+      <span class="name">talks/ <span class="desc">Two presentations at the IACIS International Conference, 2025, with slides</span></span>
+      <span class="act" aria-hidden="true"></span>
+    </summary>
+    <div class="proj-body">
+      <h3>Balancing Privacy and Utility: Strategies for Differential Privacy in Healthcare Machine Learning Models</h3>
+      <p class="dim">65th IACIS International Conference, 2025</p>
+      <p>Differential privacy doesn't have to wreck a healthcare model. With the right mechanism and privacy budget, a model can keep most of its accuracy and still protect the patients in its training data.</p>
+      <div class="links"><a href="https://doi.org/10.5281/zenodo.25096209">Slides (Zenodo)</a> <a href="https://zenodo.org/records/17503720">Extended abstract</a></div>
+      <h3 style="margin-top:1.8rem">Protecting Healthcare Machine Learning from Membership Inference: An Evaluation of Differential Privacy</h3>
+      <p class="dim">65th IACIS International Conference, 2025</p>
+      <p>At a privacy budget of &epsilon; = 1.0, noise on the model's statistics kept accuracy within 0.01% of the unprotected model while membership attacks fell to a coin flip. Noise on the input features didn't work at all.</p>
+      <div class="links"><a href="https://doi.org/10.5281/zenodo.25096113">Slides (Zenodo)</a> <a href="https://doi.org/10.48009/1_iis_2026_113">Paper (DOI)</a></div>
+    </div>
+  </details>
+
+  <details class="proj" id="book">
+    <summary>
+      <svg aria-hidden="true"><use href="#i-book"/></svg>
+      <span class="perm">-rw-r--r--</span>
+      <span class="name">racing-the-quantum-threshold.book <span class="desc">My book on planning the switch to post-quantum cryptography</span></span>
+      <span class="act" aria-hidden="true"></span>
+    </summary>
+    <div class="proj-body">
+      <h3>Racing the Quantum Threshold: Probabilistic Modeling of Cryptographic Transition Timelines</h3>
+      <p class="dim">Piermada Literary, 2026</p>
+      <p>Nobody knows the year a quantum computer will be able to break the encryption we use today, but organizations still have to decide when to replace it. Migrate too early and you waste money; too late and data captured now can be decrypted later. The book models those timelines with probabilities instead of a single guessed date.</p>
+      <div class="links"><a href="https://a.co/d/0455aHec">Get the book on Amazon</a></div>
+    </div>
+  </details>
+
+  <details class="proj" id="experiments">
+    <summary>
+      <svg aria-hidden="true"><use href="#i-code"/></svg>
+      <span class="perm">drwxr-xr-x</span>
+      <span class="name">experiments/ <span class="desc">Code behind my papers, on GitHub</span></span>
+      <span class="act" aria-hidden="true"></span>
+    </summary>
+    <div class="proj-body">
+      <p>Every number in my papers is regenerated from the raw results by a script in the repository, so anyone can check it.</p>
+      <p><a href="https://github.com/pierrelouisnj/dp-mlhm-dissertation">dp-mlhm-dissertation</a><br><span class="dim">Code for my dissertation: choosing differential privacy parameters for healthcare models trained on medical device data.</span></p>
+      <p><a href="https://github.com/pierrelouisnj/dp-cardiac-mia">dp-cardiac-mia</a><br><span class="dim">The IIA experiments: Laplace and Gaussian privacy tested against membership inference. Regenerates every table in the IIS 2026 paper.</span></p>
+      <div class="links"><a href="https://github.com/pierrelouisnj">All repositories on GitHub</a></div>
+    </div>
+  </details>
+
+  <details class="proj" id="review">
+    <summary>
+      <svg aria-hidden="true"><use href="#i-lock"/></svg>
+      <span class="perm">drwx------</span>
+      <span class="name">in-review/ <span class="desc">Papers under peer review</span></span>
+      <span class="act" aria-hidden="true"></span>
+    </summary>
+    <div class="proj-body">
+      <p>Several papers on post-quantum migration and on measuring privacy risk in machine learning are under review. Their details stay locked here until they're published.</p>
+    </div>
+  </details>
+
+  <!-- ===== CONTACT ===== -->
+  <h2 class="rule" id="contact"><span class="n">04</span> contact</h2>
+  <p class="prompt-line"><span class="prompt">nick@research:~$</span> cat contact.txt</p>
+  <p>Glad to talk about differential privacy, post-quantum migration or anything on this page.</p>
+  <div class="links" style="margin-top:0">
+    <a href="#" class="todo">Email</a>
+    <a href="#" class="todo">GitHub</a>
+    <a href="#" class="todo">LinkedIn</a>
+    <a href="#" class="todo">ORCID</a>
+  </div>
+
+  <!-- ===== CLI ===== -->
+  <form class="cli" id="cli" autocomplete="off">
+    <label for="cmd">nick@research:~$</label>
+    <input id="cmd" name="cmd" type="text" spellcheck="false" aria-describedby="cli-hint" placeholder="type help">
+    <span class="cursor" aria-hidden="true"></span>
+  </form>
+  <p class="hint" id="cli-hint">Try: help, ls, map, iia, open talks, games</p>
+  <pre class="out" id="term-out" aria-live="polite"></pre>
+  <button class="shroom" id="shroom" type="button" aria-label="Pixel mushroom. Select to make it dance.">
+    <span class="say" id="shroom-say">try typing help</span>
+    <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+      <g fill="#ffb547">
+        <rect x="5" y="1" width="6" height="1"/><rect x="3" y="2" width="10" height="1"/><rect x="2" y="3" width="12" height="2"/><rect x="1" y="5" width="14" height="3"/>
+        <rect x="2" y="8" width="12" height="1"/>
+        <rect x="5" y="9" width="6" height="5"/><rect x="4" y="14" width="3" height="1"/><rect x="9" y="14" width="3" height="1"/>
+      </g>
+      <g fill="#1b1207">
+        <rect x="4" y="3" width="2" height="2"/><rect x="10" y="4" width="2" height="2"/><rect x="7" y="6" width="2" height="1"/>
+        <rect x="6" y="10" width="1" height="2"/><rect x="9" y="10" width="1" height="2"/>
+      </g>
+    </svg>
+  </button>
+</main>
+<div class="chin" aria-hidden="true"><span><span class="led"></span>PWR</span><span>PIERRELOUIS &middot; MODEL 2026</span></div>
+</div>
+
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-win">
+    <div class="modal-bar"><span id="modal-title">game</span><button class="btn" type="button" id="modal-x">close [esc]</button></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<footer>&copy; 2026 Nick Pierrelouis &middot; Hand-built, hosted on GitHub Pages</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = s => document.querySelector(s);
+  const scrollTo = el => el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+
+  /* ---- clock ---- */
+  const clock = $('#clock');
+  const tick = () => { const d = new Date(); clock.textContent = d.toLocaleDateString(undefined, { month: 'short', day: '2-digit' }).toUpperCase() + '  ' + d.toTimeString().slice(0, 5); };
+  tick(); setInterval(tick, 15000);
+
+
+  /* ---- typing tagline ---- */
+  const PHRASES = ['differential privacy', 'healthcare machine learning', 'defending against membership inference', 'post-quantum migration', 'cryptographic transition timelines'];
+  const typer = document.getElementById('typer-text');
+  if (reduce) typer.textContent = 'differential privacy · healthcare ML · post-quantum migration';
+  else {
+    let pi = 0, ci = 0, del = false;
+    const typeStep = () => {
+      const w = PHRASES[pi];
+      if (!del) { typer.textContent = w.slice(0, ++ci); if (ci === w.length) { del = true; return setTimeout(typeStep, 1700); } setTimeout(typeStep, 55); }
+      else { typer.textContent = w.slice(0, --ci); if (ci === 0) { del = false; pi = (pi + 1) % PHRASES.length; return setTimeout(typeStep, 350); } setTimeout(typeStep, 28); }
+    };
+    setTimeout(typeStep, 900);
+  }
+
+  /* ---- epsilon slider scrambles the name ---- */
+  const NAME = 'Nick Pierrelouis, D.Sc.';
+  const GLYPHS = '#%&@$*+=?/\\|<>~01';
+  const nameEl = document.getElementById('name'), eps = document.getElementById('eps'), epsVal = document.getElementById('eps-val');
+  const noiseP = () => Math.max(0, (8 - +eps.value) / 7.5) * 0.85;
+  function renderName() {
+    const p = noiseP();
+    if (p === 0) { nameEl.textContent = NAME; return; }
+    nameEl.innerHTML = [...NAME].map(ch => (ch !== ' ' && Math.random() < p) ? '<span class="n">' + GLYPHS[Math.floor(Math.random() * GLYPHS.length)].replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;') + '</span>' : ch).join('');
+  }
+  eps.addEventListener('input', () => { epsVal.textContent = 'ε = ' + (+eps.value).toFixed(1); renderName(); });
+  if (!reduce) setInterval(() => { if (noiseP() > 0) renderName(); }, 130);
+
+  /* ---- post-quantum key exchange bar ---- */
+  const kex = document.getElementById('kex');
+  const W = 24;
+  const kexLine = (n, tail) => '$ handshake --kem X25519MLKEM768  <span class="bar">[' + '█'.repeat(n) + '░'.repeat(W - n) + ']</span> ' + tail;
+  let kexTimer = null;
+  function runKex() {
+    clearInterval(kexTimer);
+    if (reduce) { kex.innerHTML = kexLine(W, '<span class="ok">secure · post-quantum ✓</span>'); return; }
+    let n = 0;
+    kexTimer = setInterval(() => {
+      n++;
+      const tail = n < 8 ? 'sending key share (1,216 B)' : n < 16 ? 'encapsulating' : n < W ? 'deriving keys' : '<span class="ok">secure · post-quantum ✓</span>';
+      kex.innerHTML = kexLine(n, tail);
+      if (n >= W) clearInterval(kexTimer);
+    }, 75);
+  }
+  kex.innerHTML = kexLine(0, 'waiting');
+  kex.addEventListener('click', runKex);
+  kex.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); runKex(); } });
+
+  /* ---- boot (once per visit) ---- */
+  const boot = $('#boot');
+  let seen = false;
+  try { seen = sessionStorage.getItem('booted') === '1'; sessionStorage.setItem('booted', '1'); } catch (e) {}
+  const endBoot = () => { if (boot.classList.contains('gone')) return; boot.classList.add('gone'); setTimeout(() => { boot.remove(); runKex(); }, 600); };
+  if (reduce || seen) { boot.remove(); setTimeout(runKex, 400); }
+  else {
+    const L = ['PIERRELOUIS-TERM BIOS v2.0', 'MEMORY TEST ........... 640K OK', 'MOUNT privacy/ ......... OK', 'MOUNT post-quantum/ .... OK', 'INDEX projects ......... 7 FOUND', 'PHOSPHOR WARM-UP ....... AMBER', '', 'READY.'];
+    const box = $('#boot-lines'); let i = 0;
+    const step = () => { if (!boot.isConnected) return; if (i < L.length) { box.innerHTML += (L[i++] || '&nbsp;') + '<br>'; setTimeout(step, 150); } else setTimeout(endBoot, 400); };
+    step();
+    ['keydown', 'click'].forEach(ev => addEventListener(ev, () => boot.isConnected && endBoot(), { once: true }));
+  }
+
+  /* ---- open a project ---- */
+  function openProj(id) {
+    if (id === 'top') { scrollTo($('#main')); return; }
+    document.querySelectorAll('details.proj').forEach(d => { d.open = d.id === id; });
+    const el = document.getElementById(id); scrollTo(el);
+    el.querySelector('summary').focus({ preventScroll: true });
+  }
+  document.querySelectorAll('#map .node').forEach(n => {
+    const go = () => openProj(n.dataset.open);
+    n.addEventListener('click', go);
+    n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+
+  /* ---- experiment output (real results) ---- */
+  const IIA_LINES = [
+    'loading dataset ............ ok',
+    'mechanism: central (noise on model statistics)',
+    'epsilon = 1.0   delta = 1e-5   seeds = 42-46', '',
+    '  arm        accuracy           MIA success',
+    '  baseline   0.7555             -',
+    '  Laplace    0.7554 +/- 0.0006  0.509',
+    '  Gaussian   0.7421 +/- 0.0170  0.501', '',
+    'utility loss: Laplace 0.01%, Gaussian 1.77%',
+    'MIA success ~0.50 = coin flip: the attack learns nothing', '',
+    'compare: noise on input features, any epsilon <= 3',
+    '  accuracy 0.6251 = always guessing the majority class',
+    'done.'
+  ];
+  function typeOut(el, lines) {
+    el.textContent = '';
+    if (reduce) { el.textContent = lines.join('\n'); return; }
+    let i = 0; const t = () => { if (i < lines.length) { el.textContent += (i ? '\n' : '') + lines[i++]; setTimeout(t, 70); } }; t();
+  }
+  document.querySelectorAll('[data-run="iia"]').forEach(b => b.addEventListener('click', () => typeOut($('#out-iia'), IIA_LINES)));
+
+  /* ---- IIA pipeline animation ---- */
+  const STAGES = [
+    ['00 · Patient data', 'Readings from medical devices and clinical records train a model. Left unprotected, the trained model can reveal whose records were used, an attack called membership inference.'],
+    ['01 · Investigation', 'Work out what the model and data need, and where privacy noise can go: on the input features or on what the model learns from them.'],
+    ['02 · Implementation', 'Choose a mechanism (Laplace or Gaussian) and a privacy budget, epsilon, then add calibrated noise. A smaller epsilon means more noise and stronger privacy.'],
+    ['03 · Assessment', 'Measure the accuracy lost, then attack the model. At epsilon = 1.0 the membership attack scored about 0.50, no better than a coin flip, while accuracy barely moved.'],
+    ['Deployed model', 'The model ships with a documented privacy guarantee. That evidence matters more as software used in medical devices comes under cybersecurity guidance.']
+  ];
+  const stages = [...document.querySelectorAll('#pipe .stage')];
+  const cap = $('#pipe-cap'); const playBtn = $('#pipe-play');
+  const BOUNDS = [[20, 160], [200, 340], [380, 520], [560, 700], [740, 900]];
+  let active = 0, playing = !reduce, auto = 0;
+  function setStage(s) {
+    active = s;
+    stages.forEach((g, i) => g.classList.toggle('on', i === s));
+    cap.innerHTML = '<b>' + STAGES[s][0] + '</b>' + STAGES[s][1];
+  }
+  function setPlaying(p) { playing = p; playBtn.textContent = p ? 'pause' : 'play'; playBtn.setAttribute('aria-pressed', String(p)); }
+  playBtn.addEventListener('click', () => setPlaying(!playing));
+  document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => { setPlaying(false); setStage(+b.dataset.step); }));
+  setStage(0); setPlaying(playing);
+
+  const dotsG = $('#dots'); const NS = 'http://www.w3.org/2000/svg';
+  const dots = [];
+  for (let k = 0; k < 9; k++) {
+    const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', 4.5); c.setAttribute('class', 'dot');
+    dotsG.appendChild(c); dots.push({ el: c, x: 40 + k * 96, seed: Math.random() * 6.28 });
+  }
+  function draw(t) {
+    dots.forEach(d => {
+      const noisy = d.x > 450;
+      const y = 215 + (noisy ? Math.sin(t / 140 + d.seed) * 6 : 0);
+      d.el.setAttribute('cx', d.x.toFixed(1)); d.el.setAttribute('cy', y.toFixed(1));
+      d.el.setAttribute('class', noisy ? 'dot noisy' : 'dot');
+      d.el.setAttribute('opacity', d.x > 860 ? Math.max(0, (880 - d.x) / 20) : 1);
+    });
+  }
+  let last = 0;
+  function loop(t) {
+    const dt = Math.min(50, t - (last || t)); last = t;
+    if (playing) {
+      dots.forEach(d => { d.x += dt * 0.06; if (d.x > 880) d.x = 40; });
+      auto += dt; if (auto > 3200) { auto = 0; setStage((active + 1) % STAGES.length); }
+    }
+    draw(t); requestAnimationFrame(loop);
+  }
+  if (reduce) draw(0); else requestAnimationFrame(loop);
+
+
+  /* ---- mushroom ---- */
+  const shroom = $('#shroom'), say = $('#shroom-say');
+  let sayT, danceT;
+  function shroomSay(text, ms = 2600) { say.textContent = text; shroom.classList.add('talk'); clearTimeout(sayT); sayT = setTimeout(() => shroom.classList.remove('talk'), ms); }
+  function shroomDance(ms = 3000) { shroom.classList.add('dance'); clearTimeout(danceT); danceT = setTimeout(() => shroom.classList.remove('dance'), ms); }
+  const SHROOM_LINES = ['hi! try typing help', 'there are games in here', 'type: play', 'type: quantum', 'I like a little noise', 'I am fungi, not a bug'];
+  let si = 0;
+  shroom.addEventListener('click', () => { shroomDance(); shroomSay(SHROOM_LINES[si++ % SHROOM_LINES.length]); });
+
+  /* ---- game window ---- */
+  const modal = $('#modal'), mBody = $('#modal-body'), mTitle = $('#modal-title');
+  let onKey = null, onClose = null, lastFocus = null;
+  function openModal(title, keyHandler, closeHandler) {
+    lastFocus = document.activeElement; mTitle.textContent = title; onKey = keyHandler; onClose = closeHandler;
+    modal.hidden = false; $('#modal-x').focus();
+  }
+  function closeModal() { if (modal.hidden) return; modal.hidden = true; if (onClose) onClose(); onKey = onClose = null; mBody.innerHTML = ''; if (lastFocus) lastFocus.focus(); }
+  $('#modal-x').addEventListener('click', closeModal);
+  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', e => {
+    if (modal.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
+    if (onKey && onKey(e)) e.preventDefault();
+  });
+
+  /* ---- game 1: membership inference ---- */
+  function playMIA() {
+    const R = 10; let phase = 0, round = 0, score = [0, 0], cur = null, locked = false;
+    const bar = c => '[' + '█'.repeat(Math.round(c * 20)) + '░'.repeat(20 - Math.round(c * 20)) + ']';
+    function gen() {
+      const member = Math.random() < .5, r = Math.random();
+      const conf = phase === 0 ? (member ? .88 + r * .11 : .42 + r * .48) : .55 + r * .32;
+      return { member, conf, id: 1000 + Math.floor(Math.random() * 9000) };
+    }
+    function intro() {
+      mBody.innerHTML = '<p class="g-big">Can you tell who was in the training data?</p>' +
+        '<p>You are the attacker. Each round shows a patient record and how confident the model is about it. Guess whether that record was used to train the model.</p>' +
+        '<p class="g-small">Hint: models tend to be more confident on records they trained on. All records are simulated.</p>' +
+        '<div class="g-row"><button class="btn" type="button" id="g-go">start [space]</button></div>';
+      $('#g-go').addEventListener('click', next); $('#g-go').focus();
+    }
+    function next() {
+      if (round === R) return phaseEnd();
+      cur = gen(); locked = false; round++;
+      mBody.innerHTML =
+        '<p class="g-small">ROUND ' + round + '/' + R + ' &middot; privacy: ' + (phase ? '<b>ON, &epsilon; = 1.0</b>' : 'OFF') + ' &middot; score ' + score[phase] + '</p>' +
+        '<p>patient #' + cur.id + '</p>' +
+        '<p class="g-meter">model confidence ' + cur.conf.toFixed(2) + '  ' + bar(cur.conf) + '</p>' +
+        '<div class="g-row"><button class="btn" type="button" data-g="1">[M] member</button><button class="btn" type="button" data-g="0">[N] not a member</button></div>' +
+        '<p class="g-feedback" id="g-fb" aria-live="polite"></p>';
+      mBody.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => guess(b.dataset.g === '1')));
+      mBody.querySelector('[data-g]').focus();
+    }
+    function guess(g) {
+      if (locked) return; locked = true;
+      const ok = g === cur.member; if (ok) score[phase]++;
+      $('#g-fb').textContent = (ok ? 'correct. ' : 'wrong. ') + 'this record ' + (cur.member ? 'WAS' : 'was NOT') + ' in the training data.';
+      setTimeout(next, 900);
+    }
+    function phaseEnd() {
+      if (phase === 0) {
+        mBody.innerHTML = '<p class="g-big">' + score[0] + ' / ' + R + '</p><p>Without privacy, the model gives its training data away. Now it is retrained with differential privacy at &epsilon; = 1.0. Try again.</p>' +
+          '<div class="g-row"><button class="btn" type="button" id="g-go">turn on privacy [space]</button></div>';
+        phase = 1; round = 0; $('#g-go').addEventListener('click', next); $('#g-go').focus();
+      } else {
+        mBody.innerHTML = '<p class="g-big">no privacy: ' + score[0] + '/' + R + ' &nbsp; &epsilon; = 1.0: ' + score[1] + '/' + R + '</p>' +
+          '<p>With privacy on, confidence looks the same for members and non-members, so guessing is a coin flip. That is what my paper measured: at &epsilon; = 1.0 the real attack scored 0.50, while accuracy barely moved.</p>' +
+          '<div class="g-row"><button class="btn" type="button" id="g-again">play again [space]</button><a href="#iia" id="g-paper">read the paper</a></div>';
+        $('#g-again').addEventListener('click', () => { phase = 0; round = 0; score = [0, 0]; intro(); });
+        $('#g-paper').addEventListener('click', e => { e.preventDefault(); closeModal(); openProj('iia'); });
+        $('#g-again').focus(); shroomDance(2500);
+      }
+    }
+    openModal('membership_inference.exe', e => {
+      const k = e.key.toLowerCase();
+      if (k === 'm' && cur && !locked && mBody.querySelector('[data-g]')) { guess(true); return true; }
+      if (k === 'n' && cur && !locked && mBody.querySelector('[data-g]')) { guess(false); return true; }
+      if (k === ' ') { const b = $('#g-go') || $('#g-again'); if (b) { b.click(); return true; } }
+      return false;
+    });
+    intro();
+  }
+
+  /* ---- game 2: quantum snake ---- */
+  function playSnake() {
+    const W = 24, H = 16, C = 20;
+    mBody.innerHTML = '<p class="g-small">Eat the keys to re-key before the quantum clock runs out. Each key buys 4 seconds. Arrows or WASD to move, space to start.</p>' +
+      '<canvas id="snake" width="' + W * C + '" height="' + (H * C + 34) + '" aria-label="Snake game"></canvas>' +
+      '<div class="pad" aria-label="Touch controls"><span></span><button class="btn" data-d="0,-1" type="button" aria-label="up">&uarr;</button><span></span>' +
+      '<button class="btn" data-d="-1,0" type="button" aria-label="left">&larr;</button><button class="btn" data-d="start" type="button">go</button><button class="btn" data-d="1,0" type="button" aria-label="right">&rarr;</button>' +
+      '<span></span><button class="btn" data-d="0,1" type="button" aria-label="down">&darr;</button><span></span></div>';
+    const cv = $('#snake'), ctx = cv.getContext('2d');
+    const AMB = '#ffb547', HI = '#ffd590', DIM = '#5e4218';
+    let snake, dir, nextDir, key, time, score, best = 0, state = 'ready', timer = null, last;
+    function reset() { snake = [[8, 8], [7, 8], [6, 8]]; dir = [1, 0]; nextDir = [1, 0]; time = 20; score = 0; placeKey(); }
+    function placeKey() { do { key = [Math.floor(Math.random() * W), Math.floor(Math.random() * H)]; } while (snake.some(p => p[0] === key[0] && p[1] === key[1])); }
+    function draw(msg) {
+      ctx.fillStyle = '#140d05'; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.strokeStyle = 'rgba(255,181,71,.05)';
+      for (let x = 0; x <= W; x++) { ctx.beginPath(); ctx.moveTo(x * C, 0); ctx.lineTo(x * C, H * C); ctx.stroke(); }
+      ctx.shadowColor = 'rgba(255,170,40,.6)'; ctx.shadowBlur = 8;
+      // key
+      ctx.strokeStyle = HI; ctx.lineWidth = 2;
+      const kx = key[0] * C, ky = key[1] * C;
+      ctx.beginPath(); ctx.arc(kx + 7, ky + 10, 4, 0, 6.3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(kx + 11, ky + 10); ctx.lineTo(kx + 18, ky + 10); ctx.moveTo(kx + 16, ky + 10); ctx.lineTo(kx + 16, ky + 14); ctx.stroke();
+      // snake
+      snake.forEach((p, i) => { ctx.fillStyle = i ? AMB : HI; ctx.fillRect(p[0] * C + 2, p[1] * C + 2, C - 4, C - 4); });
+      ctx.shadowBlur = 0;
+      // HUD
+      ctx.fillStyle = '#1b1207'; ctx.fillRect(0, H * C, cv.width, 34);
+      ctx.strokeStyle = DIM; ctx.beginPath(); ctx.moveTo(0, H * C + .5); ctx.lineTo(cv.width, H * C + .5); ctx.stroke();
+      ctx.font = '600 14px "IBM Plex Mono", monospace'; ctx.fillStyle = AMB; ctx.textBaseline = 'middle';
+      ctx.fillText('keys ' + score + '   best ' + best, 10, H * C + 17);
+      const tw = 170, tx = cv.width - tw - 10, frac = Math.max(0, Math.min(1, time / 20));
+      ctx.fillStyle = DIM; ctx.fillRect(tx, H * C + 11, tw, 12);
+      ctx.fillStyle = time < 5 ? HI : AMB; ctx.fillRect(tx, H * C + 11, tw * frac, 12);
+      ctx.fillStyle = AMB; ctx.textAlign = 'right'; ctx.fillText('quantum clock ' + Math.ceil(time) + 's', tx - 8, H * C + 17); ctx.textAlign = 'left';
+      if (msg) {
+        ctx.fillStyle = 'rgba(20,13,5,.82)'; ctx.fillRect(0, H * C / 2 - 44, cv.width, 88);
+        ctx.fillStyle = HI; ctx.textAlign = 'center'; ctx.font = '28px VT323, monospace';
+        msg.split('\n').forEach((l, i) => ctx.fillText(l, cv.width / 2, H * C / 2 - 16 + i * 28));
+        ctx.textAlign = 'left';
+      }
+    }
+    function step() {
+      const now = performance.now(); time -= (now - last) / 1000; last = now;
+      dir = nextDir;
+      const h = [snake[0][0] + dir[0], snake[0][1] + dir[1]];
+      const hit = h[0] < 0 || h[1] < 0 || h[0] >= W || h[1] >= H || snake.some(p => p[0] === h[0] && p[1] === h[1]);
+      if (hit) return over('crashed into your own infrastructure.\nspace to retry');
+      if (time <= 0) return over('the quantum computer arrived.\nharvested data decrypted. space to retry');
+      snake.unshift(h);
+      if (h[0] === key[0] && h[1] === key[1]) { score++; time = Math.min(20, time + 4); placeKey(); } else snake.pop();
+      draw();
+    }
+    function over(msg) { clearInterval(timer); timer = null; state = 'over'; best = Math.max(best, score); draw(msg); if (score >= 10) shroomDance(2500); }
+    function start() { if (state === 'run') return; reset(); state = 'run'; last = performance.now(); clearInterval(timer); timer = setInterval(step, 110); draw(); }
+    function turn(dx, dy) { if (state !== 'run') { start(); } if (dx === -dir[0] && dy === -dir[1]) return; nextDir = [dx, dy]; }
+    mBody.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { if (b.dataset.d === 'start') start(); else { const [x, y] = b.dataset.d.split(',').map(Number); turn(x, y); } }));
+    reset(); draw('QUANTUM SNAKE\npress space to start');
+    openModal('quantum_snake.exe', e => {
+      const k = e.key.toLowerCase();
+      const m = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] }[k];
+      if (m) { turn(m[0], m[1]); return true; }
+      if (k === ' ') { start(); return true; }
+      return false;
+    }, () => { clearInterval(timer); timer = null; });
+  }
+
+  /* ---- command line ---- */
+  const alias = { iia: 'iia', 'iia-framework': 'iia', 'iia-framework.paper': 'iia', dissertation: 'dissertation', paper: 'iia', abstract: 'abstract', 'balancing-privacy-utility.abstract': 'abstract', talks: 'talks', book: 'book', 'racing-the-quantum-threshold': 'book', experiments: 'experiments', code: 'experiments', review: 'review', 'in-review': 'review' };
+  const out = $('#term-out'); const input = $('#cmd');
+  $('#cli').addEventListener('submit', e => {
+    e.preventDefault();
+    const raw = input.value.trim().toLowerCase(); input.value = '';
+    if (!raw) return;
+    const [cmd, argRaw] = raw.split(/\s+/); const arg = (argRaw || '').replace(/\/$/, '').replace(/\.book$/, '');
+    let msg;
+    if (cmd === 'help') msg = 'commands:\n  ls             list projects\n  open <name>    open a project (dissertation, paper, abstract, talks, book,\n                 experiments, review)\n  map            show the research map\n  iia            play the IIA animation\n  run            rerun the IIA experiment\n  contact        how to reach me\n  clear          clear this output\n  games          a few hidden games';
+    else if (cmd === 'ls') msg = 'dissertation/  iia-framework.paper  balancing-privacy-utility.abstract\ntalks/  racing-the-quantum-threshold.book  experiments/  in-review/';
+    else if (['open', 'cd', 'cat'].includes(cmd) && arg) { if (alias[arg]) { openProj(alias[arg]); msg = 'opening ' + arg + ' ...'; } else msg = arg + ': no such project. type ls'; }
+    else if (cmd === 'map' || cmd === 'tree') { scrollTo($('#map-h')); msg = 'drawing map ...'; }
+    else if (cmd === 'iia' || cmd === 'animate') { scrollTo($('#pipe-h')); setStage(0); setPlaying(true); msg = 'playing ./iia --animate'; }
+    else if (cmd === 'run' || cmd === './run_experiment') { openProj('iia'); typeOut($('#out-iia'), IIA_LINES); msg = 'running in iia-framework/ ...'; }
+    else if (cmd === 'contact') { scrollTo($('#contact')); msg = 'see contact.txt'; }
+    else if (cmd === 'whoami') msg = 'Nick Pierrelouis, D.Sc. privacy + post-quantum.';
+    else if (cmd === 'games') msg = 'games:\n  play       can you tell who was in the training data?\n  quantum    re-key before the quantum clock runs out';
+    else if (cmd === 'play' || cmd === 'game' || cmd === 'mia') { playMIA(); msg = 'launching membership_inference.exe ...'; }
+    else if (cmd === 'quantum' || cmd === 'snake') { playSnake(); msg = 'launching quantum_snake.exe ...'; }
+    else if (cmd === 'dance') { shroomDance(4000); shroomSay('♪ ♫ ♪'); msg = 'the mushroom obliges.'; }
+    else if (cmd === 'shroom' || cmd === 'mushroom') { shroomSay('hello. I live down here.'); msg = 'look down.'; }
+    else if (cmd === 'clear') msg = '';
+    else if (cmd === 'sudo') { msg = 'nice try. this incident will be reported.'; shroomSay('uh oh'); }
+    else msg = cmd + ': command not found. type help';
+    out.textContent = msg ? '$ ' + raw + '\n' + msg : '';
+  });
+})();
+</script>
+</body>
+</html>
