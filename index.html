@@ -300,6 +300,64 @@
   .g-feedback.good { color: var(--cream); }
   .btn-pq { border-color: var(--cyan-dim) !important; color: var(--cyan) !important; }
   @media (max-width: 720px) { .crt { padding: 1.4rem 1.1rem 4rem; } body { padding: .8rem .4rem 2rem; } }
+
+  /* ---------- Photo ---------- */
+  .hero-grid { align-items: start; }
+  .avatar { position: relative; width: 180px; height: 180px; border-radius: 50%; margin-top: 3.2rem; flex: none;
+    border: 2px solid var(--amber); box-shadow: 0 0 0 6px var(--screen), 0 0 0 7px var(--amber-faint), 0 0 24px rgba(255,170,40,.25);
+    background: radial-gradient(circle at 50% 40%, #2e1f0a, #1b1207 70%); overflow: hidden; display: grid; place-items: center; }
+  .avatar .initials { font-family: var(--head); font-size: 4rem; color: var(--amber-dim); }
+  /* PHOTO SETTINGS: change these three numbers to adjust your photo
+     --photo-x: left/right focus (0% = left edge, 50% = center, 100% = right edge)
+     --photo-y: up/down focus   (0% = top, 50% = center, 100% = bottom)
+     --photo-zoom: 1 = normal, 1.2 = 20% closer, 1.5 = 50% closer */
+  .avatar { --photo-x: 50%; --photo-y: 35%; --photo-zoom: 1; }
+  .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    object-position: var(--photo-x) var(--photo-y); transform: scale(var(--photo-zoom)); transform-origin: var(--photo-x) var(--photo-y);
+    filter: sepia(.35) saturate(.9) contrast(1.05); }
+  .avatar::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0,0,0,.18) 2px 3px); }
+  @media (max-width: 720px) { .avatar { width: 110px; height: 110px; margin: 0 0 .5rem; order: -1; } .avatar .initials { font-size: 2.6rem; } }
+
+  /* ---------- Boxed banner title ---------- */
+  .hero-grid h1 { display: inline-block; border: 1px solid var(--amber-dim); padding: .35rem 1.2rem .45rem; margin: .5rem 0 .8rem;
+    box-shadow: inset 0 0 24px rgba(255,170,40,.06), 0 0 12px rgba(255,170,40,.08); }
+  .name-line { font-size: 1.05rem; font-weight: 400; color: var(--cream); margin: 0 0 .2rem; }
+  .name-line b { font-weight: 600; color: var(--amber-hi); white-space: nowrap; }
+  .name-line .tags { color: var(--amber-dim); font-size: .95rem; }
+  .name-line .t-priv { color: var(--amber); }
+  .name-line .t-pq { color: var(--cyan); text-shadow: var(--glow-cyan); }
+
+  /* ---------- Top bar ---------- */
+  html { scroll-padding-top: 72px; }
+  .topbar { position: sticky; top: 0; z-index: 40; margin: -2.5rem -2rem 2rem; 
+    background: rgba(21,14,5,.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--amber-faint); box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+  .topbar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--amber-dim) 20%, var(--cyan-dim) 80%, transparent); opacity: .7; }
+  .topbar-in { max-width: 1180px; margin: 0 auto; padding: .55rem 1.2rem; display: flex; align-items: center; gap: 1.6rem; }
+  .brand { display: flex; align-items: center; gap: .65rem; text-decoration: none; color: var(--cream); text-shadow: var(--glow); white-space: nowrap; }
+  .brand:hover { background: none; color: var(--cream); }
+  .brand-ico { font-family: var(--head); font-size: 1.15rem; line-height: 1; color: var(--screen); background: var(--amber);
+    padding: .2rem .35rem .15rem; border-radius: 3px; text-shadow: none; box-shadow: 0 0 10px rgba(255,170,40,.45); }
+  .brand-name { font-family: var(--head); font-size: 1.65rem; line-height: 1; }
+  .brand-by { font-size: .8rem; color: var(--amber-dim); padding-left: .65rem; border-left: 1px solid var(--amber-faint); }
+  .topnav { display: flex; gap: 1.3rem; margin-left: auto; }
+  .topnav a { font-size: .88rem; color: var(--amber-dim); text-decoration: none; padding: .15rem 0; border-bottom: 2px solid transparent; text-shadow: none; }
+  .topnav a::before { content: "/"; color: var(--amber-faint); margin-right: .15rem; }
+  .topnav a:hover { background: none; color: var(--amber-hi); }
+  .topnav a.on { color: var(--amber-hi); border-bottom-color: var(--amber); text-shadow: var(--glow); }
+  .term-btn { font-family: var(--body); font-size: .82rem; font-weight: 600; cursor: pointer; color: var(--cyan);
+    background: rgba(127,208,221,.06); border: 1px solid var(--cyan-dim); padding: .3rem .75rem; border-radius: 3px; text-shadow: var(--glow-cyan); white-space: nowrap; }
+  .term-btn:hover { background: var(--cyan); color: var(--screen); text-shadow: none; }
+  @media (max-width: 900px) { .brand-by { display: none; } }
+  @media (max-width: 720px) {
+    .topbar { margin: -.8rem -.4rem 1rem; }
+    .topbar-in { flex-wrap: wrap; gap: .4rem .8rem; padding: .5rem .8rem; }
+    .topnav { order: 3; width: 100%; margin: 0; gap: 1rem; overflow-x: auto; }
+    .term-btn { margin-left: auto; }
+    html { scroll-padding-top: 100px; }
+  }
 </style>
 </head>
 <body>
@@ -325,6 +383,24 @@
   </defs>
 </svg>
 
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#main" aria-label="noise and keys, back to top">
+      <span class="brand-ico" aria-hidden="true">&gt;_</span>
+      <span class="brand-name">noise &amp; keys</span>
+      <span class="brand-by">Nick Pierrelouis</span>
+    </a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="#map-h" data-sec="map-h">map</a>
+      <a href="#pipe-h" data-sec="pipe-h">iia</a>
+      <a href="#projects" data-sec="projects">projects</a>
+      <a href="#talks" data-open-talks>talks</a>
+      <a href="#contact" data-sec="contact">contact</a>
+    </nav>
+    <button class="term-btn" type="button" id="term-btn"><span aria-hidden="true">&gt;</span> terminal</button>
+  </div>
+</header>
+
 <div class="monitor">
 <main class="crt" id="main">
 
@@ -336,21 +412,30 @@
   </div>
 
   <!-- ===== HERO ===== -->
-  <p class="prompt-line"><span class="prompt"><span class="host">nick@research</span>:<span class="path">~</span>$</span> whoami</p>
-  <h1 aria-label="noise and keys"><span id="name" aria-hidden="true">noise &amp; keys</span></h1>
-  <p class="name-line">Nick Pierrelouis, D.Sc.</p>
-  <div class="hero-tools">
-    <div class="typer" aria-label="Research areas: differential privacy, healthcare machine learning, membership inference, post-quantum migration"><span aria-hidden="true">&gt; <span id="typer-text"></span><span class="caret"></span></span></div>
-    <div class="eps">
-      <label for="eps">privacy budget &epsilon;</label>
-      <input type="range" id="eps" min="0.5" max="10" step="0.5" value="10" aria-describedby="eps-note">
-      <output id="eps-val" for="eps">&epsilon; = 10.0</output>
-      <span class="note" id="eps-note">lower &epsilon; adds more noise to the title. That's differential privacy.</span>
+  <div class="hero-grid">
+    <div>
+    <p class="prompt-line"><span class="prompt"><span class="host">nick@research</span>:<span class="path">~</span>$</span> whoami</p>
+    <h1 aria-label="noise and keys"><span id="name" aria-hidden="true">noise &amp; keys</span></h1>
+    <p class="name-line">research by <b>Nick Pierrelouis, D.Sc.</b> <span class="tags">&middot; <span class="t-priv">privacy</span> &middot; <span class="t-pq">post-quantum</span></span></p>
+    <div class="hero-tools">
+      <div class="typer" aria-label="Research areas: differential privacy, healthcare machine learning, membership inference, post-quantum migration"><span aria-hidden="true">&gt; <span id="typer-text"></span><span class="caret"></span></span></div>
+      <div class="eps">
+        <label for="eps">privacy budget &epsilon;</label>
+        <input type="range" id="eps" min="0.5" max="10" step="0.5" value="10" aria-describedby="eps-note">
+        <output id="eps-val" for="eps">&epsilon; = 10.0</output>
+        <span class="note" id="eps-note">lower &epsilon; adds more noise to the title. That's differential privacy.</span>
+      </div>
+      <div class="kex" id="kex" role="button" tabindex="0" aria-label="Post-quantum key exchange animation. Select to replay."></div>
     </div>
-    <div class="kex" id="kex" role="button" tabindex="0" aria-label="Post-quantum key exchange animation. Select to replay."></div>
+    <p class="tagline">Cybersecurity researcher. I study what it takes to keep patient data private inside machine learning models, and how organizations should plan the move to post-quantum cryptography.</p>
+    <p class="creds">D.Sc. Cybersecurity, Marymount University &middot; CISSP &middot; Independent researcher, Virginia</p>
+    </div>
+    <div class="avatar">
+      <span class="initials" aria-hidden="true">NP</span>
+      <!-- To add your photo: upload a square image named photo.jpg next to index.html -->
+      <img src="photo.jpg" alt="Nick Pierrelouis" width="200" height="200" onerror="this.remove()">
+    </div>
   </div>
-  <p class="tagline">Cybersecurity researcher. I study what it takes to keep patient data private inside machine learning models, and how organizations should plan the move to post-quantum cryptography.</p>
-  <p class="creds">D.Sc. Cybersecurity, Marymount University &middot; CISSP &middot; Independent researcher, Virginia</p>
 
   <!-- ===== MAP ===== -->
   <h2 class="rule" id="map-h"><span class="n">01</span> research map</h2>
@@ -977,6 +1062,19 @@
       return false;
     }, () => { clearInterval(timer); timer = null; });
   }
+
+
+  /* ---- top bar ---- */
+  $('#term-btn').addEventListener('click', () => { $('#cli').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); setTimeout(() => $('#cmd').focus({ preventScroll: true }), reduce ? 0 : 450); });
+  document.querySelector('[data-open-talks]').addEventListener('click', e => { e.preventDefault(); openProj('talks'); });
+  const navLinks = [...document.querySelectorAll('.topnav a[data-sec]')];
+  const secs = navLinks.map(a => document.getElementById(a.dataset.sec));
+  const markNav = () => {
+    const y = 120; let cur = null;
+    secs.forEach((el, i) => { if (el.getBoundingClientRect().top - y < 0) cur = i; });
+    navLinks.forEach((a, i) => a.classList.toggle('on', i === cur));
+  };
+  addEventListener('scroll', markNav, { passive: true }); markNav();
 
   /* ---- command line ---- */
   const alias = { iia: 'iia', 'iia-framework': 'iia', 'iia-framework.paper': 'iia', dissertation: 'dissertation', paper: 'iia', abstract: 'abstract', 'balancing-privacy-utility.abstract': 'abstract', talks: 'talks', book: 'book', 'racing-the-quantum-threshold': 'book', experiments: 'experiments', code: 'experiments', review: 'review', 'in-review': 'review' };
