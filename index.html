@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nick Pierrelouis, D.Sc. | Privacy-preserving ML and post-quantum migration</title>
+<title>noise &amp; keys | Nick Pierrelouis, D.Sc.</title>
 <meta name="description" content="Nick Pierrelouis, D.Sc., CISSP. Research on differential privacy in healthcare machine learning and on post-quantum migration.">
 <link rel="preload" href="fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -82,7 +82,8 @@
     font-family: var(--head); font-size: 1.3rem; color: var(--amber-dim);
     border-bottom: 1px solid var(--amber-faint); padding-bottom: .5rem; margin-bottom: 2rem; }
   h1, h2, h3 { font-family: var(--head); font-weight: 400; margin: 0; line-height: 1.05; }
-  h1 { font-size: clamp(3rem, 8.5vw, 5.4rem); color: var(--amber-hi); letter-spacing: .01em; }
+  h1 { font-size: clamp(2.8rem, 6.5vw, 4rem); color: var(--amber-hi); letter-spacing: .02em; }
+  .name-line { font-size: 1.2rem; font-weight: 600; color: var(--amber); margin: .2rem 0 0; }
   h3 { font-size: 1.65rem; color: var(--amber-hi); }
   p { margin: 0 0 1rem; }
   .dim { color: var(--amber-dim); }
@@ -336,14 +337,15 @@
 
   <!-- ===== HERO ===== -->
   <p class="prompt-line"><span class="prompt"><span class="host">nick@research</span>:<span class="path">~</span>$</span> whoami</p>
-  <h1 aria-label="Nick Pierrelouis, D.Sc."><span id="name" aria-hidden="true">Nick Pierrelouis, D.Sc.</span></h1>
+  <h1 aria-label="noise and keys"><span id="name" aria-hidden="true">noise &amp; keys</span></h1>
+  <p class="name-line">Nick Pierrelouis, D.Sc.</p>
   <div class="hero-tools">
     <div class="typer" aria-label="Research areas: differential privacy, healthcare machine learning, membership inference, post-quantum migration"><span aria-hidden="true">&gt; <span id="typer-text"></span><span class="caret"></span></span></div>
     <div class="eps">
       <label for="eps">privacy budget &epsilon;</label>
       <input type="range" id="eps" min="0.5" max="10" step="0.5" value="10" aria-describedby="eps-note">
       <output id="eps-val" for="eps">&epsilon; = 10.0</output>
-      <span class="note" id="eps-note">lower &epsilon; adds more noise to my name. That's differential privacy.</span>
+      <span class="note" id="eps-note">lower &epsilon; adds more noise to the title. That's differential privacy.</span>
     </div>
     <div class="kex" id="kex" role="button" tabindex="0" aria-label="Post-quantum key exchange animation. Select to replay."></div>
   </div>
@@ -623,7 +625,6 @@
   <!-- ===== CONTACT ===== -->
   <h2 class="rule" id="contact"><span class="n">04</span> contact</h2>
   <p class="prompt-line"><span class="prompt"><span class="host">nick@research</span>:<span class="path">~</span>$</span> cat contact.txt</p>
-  <p>Glad to talk about differential privacy, post-quantum migration or anything on this page.</p>
   <div class="links" style="margin-top:0">
     <a href="#" class="todo">Email</a>
     <a href="#" class="todo">GitHub</a>
@@ -695,14 +696,14 @@
   }
 
   /* ---- epsilon slider scrambles the name ---- */
-  const NAME = 'Nick Pierrelouis, D.Sc.';
+  const NAME = 'noise & keys';
   const GLYPHS = '#%&@$*+=?/\\|<>~01';
   const nameEl = document.getElementById('name'), eps = document.getElementById('eps'), epsVal = document.getElementById('eps-val');
   const noiseP = () => Math.max(0, (8 - +eps.value) / 7.5) * 0.85;
   function renderName() {
     const p = noiseP();
     if (p === 0) { nameEl.textContent = NAME; return; }
-    nameEl.innerHTML = [...NAME].map(ch => (ch !== ' ' && Math.random() < p) ? '<span class="n">' + GLYPHS[Math.floor(Math.random() * GLYPHS.length)].replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;') + '</span>' : ch).join('');
+    nameEl.innerHTML = [...NAME].map(ch => (ch !== ' ' && Math.random() < p) ? '<span class="n">' + GLYPHS[Math.floor(Math.random() * GLYPHS.length)].replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;') + '</span>' : ch.replace('&', '&amp;')).join('');
   }
   eps.addEventListener('input', () => { epsVal.textContent = 'ε = ' + (+eps.value).toFixed(1); renderName(); });
   if (!reduce) setInterval(() => { if (noiseP() > 0) renderName(); }, 130);
