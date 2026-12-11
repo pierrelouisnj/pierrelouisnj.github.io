@@ -23,6 +23,14 @@
     --amber-dim: #a8783a;
     --amber-faint: #4f3815;
     --amber-wash: rgba(255,181,71,.07);
+    --cyan: #7fd0dd;
+    --cyan-dim: #4f8f99;
+    --cyan-faint: #23434a;
+    --rust: #ff7a4d;
+    --rust-dim: #b65232;
+    --cream: #f6e6c4;
+    --glow-cyan: 0 0 5px rgba(110,210,225,.45), 0 0 14px rgba(90,190,210,.12);
+    --glow-rust: 0 0 5px rgba(255,110,60,.45), 0 0 14px rgba(255,90,40,.12);
     --glow: 0 0 5px rgba(255,170,40,.45), 0 0 14px rgba(255,150,20,.12);
     --head: "VT323", ui-monospace, monospace;
     --body: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -30,7 +38,7 @@
   * { box-sizing: border-box; }
   html { background: var(--room); }
   body {
-    margin: 0; min-height: 100vh; padding: 2.5rem 1rem 3rem;
+    margin: 0; min-height: 100vh; padding: 2.5rem 2rem 3rem;
     background: radial-gradient(ellipse 90% 70% at 50% 30%, #22170a 0%, var(--room) 70%);
     color: var(--amber); font-family: var(--body); font-size: 16px; line-height: 1.75;
   }
@@ -43,11 +51,11 @@
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   /* ---------- Monitor ---------- */
-  .monitor { max-width: 1000px; margin: 0 auto; padding: 18px; border-radius: 30px;
+  .monitor { max-width: 1340px; margin: 0 auto; padding: 18px; border-radius: 30px;
     background: linear-gradient(160deg, var(--bezel-hi), var(--bezel) 40%, #1d160d);
     box-shadow: 0 30px 80px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,220,160,.08); }
   .crt { position: relative; border-radius: 20px; overflow: hidden; background: var(--screen);
-    padding: 2.4rem 3rem 2.6rem; text-shadow: var(--glow);
+    padding: 2.6rem 4rem 2.6rem; text-shadow: var(--glow);
     box-shadow: inset 0 0 120px rgba(0,0,0,.7), inset 0 0 30px rgba(255,170,40,.05); }
   .crt::before { /* phosphor bloom */
     content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
@@ -196,7 +204,7 @@
   @media (prefers-reduced-motion: no-preference) { .cursor { animation: blink 1.1s steps(1) infinite; } @keyframes blink { 50% { opacity: 0; } } }
   .hint { color: var(--amber-dim); font-size: .86rem; margin-top: .4rem; }
 
-  footer { max-width: 1000px; margin: 1.6rem auto 0; text-align: center; color: #5b4627; font-size: .82rem; }
+  footer { max-width: 1340px; margin: 1.6rem auto 0; text-align: center; color: #5b4627; font-size: .82rem; }
 
   @media (max-width: 720px) {
     body { padding: .8rem .4rem 2rem; font-size: 15px; }
@@ -249,6 +257,48 @@
   #snake { width: 100%; height: auto; display: block; background: #140d05; border: 1px solid var(--amber-faint); image-rendering: pixelated; }
   .pad { display: grid; grid-template-columns: repeat(3, 3rem); gap: .3rem; justify-content: center; margin-top: .7rem; }
   .pad button { height: 2.4rem; }
+
+  /* ---------- Wider layout + accent colors ---------- */
+  .proj-body p, .pipe-cap, .tagline { max-width: 78ch; }
+  #map { max-width: 1150px; margin: 0 auto; }
+  #pipe { max-width: 1100px; margin: 0 auto; }
+  h1 { color: var(--cream); }
+  h3, .rule { color: var(--cream); }
+  .rule .n { color: var(--rust); text-shadow: var(--glow-rust); }
+  .prompt .host { color: var(--amber-dim); }
+  .prompt .path { color: var(--cyan); text-shadow: var(--glow-cyan); }
+  #clock { color: var(--cyan); text-shadow: var(--glow-cyan); }
+  #name .n { color: var(--rust); text-shadow: var(--glow-rust); }
+  .typer.pq { color: var(--cyan); text-shadow: var(--glow-cyan); }
+  .kex .bar, .kex .ok { color: var(--cyan); text-shadow: var(--glow-cyan); }
+  /* map: post-quantum side in cyan, root in cream */
+  #map .pq rect { stroke: var(--cyan-dim); }
+  #map .pq.branch rect { stroke: var(--cyan); fill: #10262a; }
+  #map .pq { color: var(--cyan); }
+  #map .pq .t { fill: var(--cyan); }
+  #map .pq .s { fill: var(--cyan-dim); }
+  #map .cluster.pq-label { fill: var(--cyan-dim); }
+  #map .edge.flow.pq-edge { stroke: var(--cyan); }
+  #map .node.pq:hover rect, #map .node.pq:focus rect { fill: var(--cyan); }
+  #map .node.root .t { fill: var(--cream); }
+  #map .node.root rect { stroke: var(--cream); }
+  /* pipeline: assessment is the attack (rust), deployment cyan */
+  #pipe .stage[data-s="3"].on rect { stroke: var(--rust); }
+  #pipe .stage[data-s="3"].on { color: var(--rust); }
+  #pipe .stage[data-s="3"].on text { fill: var(--rust); }
+  #pipe .stage[data-s="4"].on rect { stroke: var(--cyan); }
+  #pipe .stage[data-s="4"].on { color: var(--cyan); }
+  #pipe .stage[data-s="4"].on text { fill: var(--cyan); }
+  #pipe .stage[data-s="0"].on, #pipe .stage[data-s="0"].on text { color: var(--cream); fill: var(--cream); }
+  /* projects: post-quantum entries cyan */
+  details.proj.pq summary svg, details.proj.pq summary .name { color: var(--cyan); text-shadow: var(--glow-cyan); }
+  details.proj.pq > .proj-body { border-left-color: var(--cyan-faint); }
+  details.proj.alert summary svg { color: var(--rust); }
+  /* game feedback */
+  .g-feedback.bad { color: var(--rust); text-shadow: var(--glow-rust); }
+  .g-feedback.good { color: var(--cream); }
+  .btn-pq { border-color: var(--cyan-dim) !important; color: var(--cyan) !important; }
+  @media (max-width: 720px) { .crt { padding: 1.4rem 1.1rem 4rem; } body { padding: .8rem .4rem 2rem; } }
 </style>
 </head>
 <body>
@@ -285,7 +335,7 @@
   </div>
 
   <!-- ===== HERO ===== -->
-  <p class="prompt-line"><span class="prompt">nick@research:~$</span> whoami</p>
+  <p class="prompt-line"><span class="prompt"><span class="host">nick@research</span>:<span class="path">~</span>$</span> whoami</p>
   <h1 aria-label="Nick Pierrelouis, D.Sc."><span id="name" aria-hidden="true">Nick Pierrelouis, D.Sc.</span></h1>
   <div class="hero-tools">
     <div class="typer" aria-label="Research areas: differential privacy, healthcare machine learning, membership inference, post-quantum migration"><span aria-hidden="true">&gt; <span id="typer-text"></span><span class="caret"></span></span></div>
@@ -302,20 +352,20 @@
 
   <!-- ===== MAP ===== -->
   <h2 class="rule" id="map-h"><span class="n">01</span> research map</h2>
-  <p class="prompt-line"><span class="prompt">nick@research:~$</span> tree --graph</p>
+  <p class="prompt-line"><span class="prompt"><span class="host">nick@research</span>:<span class="path">~</span>$</span> tree --graph</p>
   <div class="map-wrap"><div class="map-scroll">
   <svg id="map" viewBox="0 0 940 480" role="group" aria-labelledby="map-h">
     <text class="cluster" x="20" y="28">PRIVACY IN HEALTHCARE ML</text>
-    <text class="cluster" x="930" y="151" text-anchor="end">POST-QUANTUM MIGRATION</text>
+    <text class="cluster pq-label" x="930" y="151" text-anchor="end">POST-QUANTUM MIGRATION</text>
     <path class="edge flow" d="M400 255 H380"/>
-    <path class="edge flow" d="M540 255 H555"/>
+    <path class="edge flow pq-edge" d="M540 255 H555"/>
     <path class="edge flow" d="M225 255 C200 255 205 75 180 75"/>
     <path class="edge flow" d="M225 255 C200 255 205 165 180 165"/>
     <path class="edge flow" d="M225 255 C200 255 205 255 180 255"/>
     <path class="edge flow" d="M225 255 C200 255 205 345 180 345"/>
     <path class="edge flow" d="M225 255 C200 255 205 435 180 435"/>
-    <path class="edge flow" d="M725 255 C745 255 740 195 760 195"/>
-    <path class="edge flow" d="M725 255 C745 255 740 325 760 325"/>
+    <path class="edge flow pq-edge" d="M725 255 C745 255 740 195 760 195"/>
+    <path class="edge flow pq-edge" d="M725 255 C745 255 740 325 760 325"/>
     <g class="node root" tabindex="0" role="button" data-open="top" aria-label="Nick Pierrelouis, back to top">
       <rect x="400" y="225" width="140" height="60"/>
       <use href="#i-term" x="414" y="243" width="24" height="24"/>
@@ -327,7 +377,7 @@
       <use href="#i-shield" x="237" y="243" width="24" height="24"/>
       <text class="t" x="269" y="260">privacy/</text>
     </g>
-    <g class="node branch" tabindex="0" role="button" data-open="book" aria-label="Post-quantum branch: open the book">
+    <g class="node branch pq" tabindex="0" role="button" data-open="book" aria-label="Post-quantum branch: open the book">
       <rect x="555" y="230" width="170" height="50"/>
       <use href="#i-atom" x="567" y="243" width="24" height="24"/>
       <text class="t" x="599" y="260">post-quantum/</text>
@@ -362,13 +412,13 @@
       <text class="t" x="62" y="432">experiments</text>
       <text class="s" x="62" y="449">code on GitHub</text>
     </g>
-    <g class="node" tabindex="0" role="button" data-open="book" aria-label="Open the book">
+    <g class="node pq" tabindex="0" role="button" data-open="book" aria-label="Open the book">
       <rect x="760" y="167" width="170" height="56"/>
       <use href="#i-book" x="770" y="183" width="24" height="24"/>
       <text class="t" x="802" y="192">book</text>
       <text class="s" x="802" y="209">2026</text>
     </g>
-    <g class="node" tabindex="0" role="button" data-open="review" aria-label="Open papers in review">
+    <g class="node pq" tabindex="0" role="button" data-open="review" aria-label="Open papers in review">
       <rect x="760" y="297" width="170" height="56"/>
       <use href="#i-lock" x="770" y="313" width="24" height="24"/>
       <text class="t" x="802" y="322">in-review</text>
@@ -381,7 +431,7 @@
 
   <!-- ===== PIPELINE ===== -->
   <h2 class="rule" id="pipe-h"><span class="n">02</span> how the IIA framework works</h2>
-  <p class="prompt-line"><span class="prompt">nick@research:~$</span> ./iia --animate</p>
+  <p class="prompt-line"><span class="prompt"><span class="host">nick@research</span>:<span class="path">~</span>$</span> ./iia --animate</p>
   <div class="pipe">
     <div class="pipe-scroll">
     <svg id="pipe" viewBox="0 0 920 270" role="img" aria-labelledby="pipe-h pipe-desc">
@@ -443,7 +493,7 @@
 
   <!-- ===== PROJECTS ===== -->
   <h2 class="rule" id="projects"><span class="n">03</span> projects</h2>
-  <p class="prompt-line"><span class="prompt">nick@research:~$</span> ls -l projects/</p>
+  <p class="prompt-line"><span class="prompt"><span class="host">nick@research</span>:<span class="path">~</span>$</span> ls -l projects/</p>
 
   <details class="proj" id="dissertation">
     <summary>
@@ -528,7 +578,7 @@
     </div>
   </details>
 
-  <details class="proj" id="book">
+  <details class="proj pq" id="book">
     <summary>
       <svg aria-hidden="true"><use href="#i-book"/></svg>
       <span class="perm">-rw-r--r--</span>
@@ -558,7 +608,7 @@
     </div>
   </details>
 
-  <details class="proj" id="review">
+  <details class="proj pq" id="review">
     <summary>
       <svg aria-hidden="true"><use href="#i-lock"/></svg>
       <span class="perm">drwx------</span>
@@ -572,7 +622,7 @@
 
   <!-- ===== CONTACT ===== -->
   <h2 class="rule" id="contact"><span class="n">04</span> contact</h2>
-  <p class="prompt-line"><span class="prompt">nick@research:~$</span> cat contact.txt</p>
+  <p class="prompt-line"><span class="prompt"><span class="host">nick@research</span>:<span class="path">~</span>$</span> cat contact.txt</p>
   <p>Glad to talk about differential privacy, post-quantum migration or anything on this page.</p>
   <div class="links" style="margin-top:0">
     <a href="#" class="todo">Email</a>
@@ -583,7 +633,7 @@
 
   <!-- ===== CLI ===== -->
   <form class="cli" id="cli" autocomplete="off">
-    <label for="cmd">nick@research:~$</label>
+    <label for="cmd"><span class="host" style="color:var(--amber-dim)">nick@research</span>:<span style="color:var(--cyan);text-shadow:var(--glow-cyan)">~</span>$</label>
     <input id="cmd" name="cmd" type="text" spellcheck="false" aria-describedby="cli-hint" placeholder="type help">
     <span class="cursor" aria-hidden="true"></span>
   </form>
@@ -637,6 +687,7 @@
     let pi = 0, ci = 0, del = false;
     const typeStep = () => {
       const w = PHRASES[pi];
+      typer.parentElement.parentElement.classList.toggle('pq', pi >= 3);
       if (!del) { typer.textContent = w.slice(0, ++ci); if (ci === w.length) { del = true; return setTimeout(typeStep, 1700); } setTimeout(typeStep, 55); }
       else { typer.textContent = w.slice(0, --ci); if (ci === 0) { del = false; pi = (pi + 1) % PHRASES.length; return setTimeout(typeStep, 350); } setTimeout(typeStep, 28); }
     };
@@ -830,6 +881,7 @@
     function guess(g) {
       if (locked) return; locked = true;
       const ok = g === cur.member; if (ok) score[phase]++;
+      $('#g-fb').className = 'g-feedback ' + (ok ? 'good' : 'bad');
       $('#g-fb').textContent = (ok ? 'correct. ' : 'wrong. ') + 'this record ' + (cur.member ? 'WAS' : 'was NOT') + ' in the training data.';
       setTimeout(next, 900);
     }
@@ -866,7 +918,7 @@
       '<button class="btn" data-d="-1,0" type="button" aria-label="left">&larr;</button><button class="btn" data-d="start" type="button">go</button><button class="btn" data-d="1,0" type="button" aria-label="right">&rarr;</button>' +
       '<span></span><button class="btn" data-d="0,1" type="button" aria-label="down">&darr;</button><span></span></div>';
     const cv = $('#snake'), ctx = cv.getContext('2d');
-    const AMB = '#ffb547', HI = '#ffd590', DIM = '#5e4218';
+    const AMB = '#ffb547', HI = '#ffd590', DIM = '#5e4218', CY = '#7fd0dd', RU = '#ff7a4d';
     let snake, dir, nextDir, key, time, score, best = 0, state = 'ready', timer = null, last;
     function reset() { snake = [[8, 8], [7, 8], [6, 8]]; dir = [1, 0]; nextDir = [1, 0]; time = 20; score = 0; placeKey(); }
     function placeKey() { do { key = [Math.floor(Math.random() * W), Math.floor(Math.random() * H)]; } while (snake.some(p => p[0] === key[0] && p[1] === key[1])); }
@@ -876,10 +928,11 @@
       for (let x = 0; x <= W; x++) { ctx.beginPath(); ctx.moveTo(x * C, 0); ctx.lineTo(x * C, H * C); ctx.stroke(); }
       ctx.shadowColor = 'rgba(255,170,40,.6)'; ctx.shadowBlur = 8;
       // key
-      ctx.strokeStyle = HI; ctx.lineWidth = 2;
+      ctx.strokeStyle = CY; ctx.shadowColor = 'rgba(110,210,225,.7)'; ctx.lineWidth = 2;
       const kx = key[0] * C, ky = key[1] * C;
       ctx.beginPath(); ctx.arc(kx + 7, ky + 10, 4, 0, 6.3); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(kx + 11, ky + 10); ctx.lineTo(kx + 18, ky + 10); ctx.moveTo(kx + 16, ky + 10); ctx.lineTo(kx + 16, ky + 14); ctx.stroke();
+      ctx.shadowColor = 'rgba(255,170,40,.6)';
       // snake
       snake.forEach((p, i) => { ctx.fillStyle = i ? AMB : HI; ctx.fillRect(p[0] * C + 2, p[1] * C + 2, C - 4, C - 4); });
       ctx.shadowBlur = 0;
@@ -890,7 +943,7 @@
       ctx.fillText('keys ' + score + '   best ' + best, 10, H * C + 17);
       const tw = 170, tx = cv.width - tw - 10, frac = Math.max(0, Math.min(1, time / 20));
       ctx.fillStyle = DIM; ctx.fillRect(tx, H * C + 11, tw, 12);
-      ctx.fillStyle = time < 5 ? HI : AMB; ctx.fillRect(tx, H * C + 11, tw * frac, 12);
+      ctx.fillStyle = time < 5 ? RU : CY; ctx.fillRect(tx, H * C + 11, tw * frac, 12);
       ctx.fillStyle = AMB; ctx.textAlign = 'right'; ctx.fillText('quantum clock ' + Math.ceil(time) + 's', tx - 8, H * C + 17); ctx.textAlign = 'left';
       if (msg) {
         ctx.fillStyle = 'rgba(20,13,5,.82)'; ctx.fillRect(0, H * C / 2 - 44, cv.width, 88);
