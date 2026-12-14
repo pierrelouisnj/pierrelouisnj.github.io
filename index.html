@@ -164,7 +164,7 @@
     @keyframes wave { from { stroke-dashoffset: 60; } to { stroke-dashoffset: -60; } }
   }
   .pipe-ctrl { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .9rem; }
-  .pipe-cap { min-height: 4.8em; margin-top: .9rem; border-left: 2px solid var(--amber); padding: .1rem 0 .1rem 1rem; }
+  .pipe-cap { display: grid; margin-top: .9rem; border-left: 2px solid var(--amber); padding: .1rem 0 .1rem 1rem; }
   .pipe-cap b { font-family: var(--head); font-weight: 400; font-size: 1.45rem; color: var(--amber-hi); display: block; line-height: 1.1; margin-bottom: .2rem; }
 
   button.btn { font-family: var(--body); font-size: .88rem; font-weight: 600; cursor: pointer;
@@ -394,6 +394,10 @@
     @keyframes unflipWalk { 0%, 49.9% { transform: translateX(-50%) scaleX(1); } 50%, 99.9% { transform: translateX(-50%) scaleX(-1); } 100% { transform: translateX(-50%) scaleX(1); } }
     @keyframes unflipProwl { 0%, 49.9% { transform: translateX(-50%) scaleX(-1); } 50%, 99.9% { transform: translateX(-50%) scaleX(1); } 100% { transform: translateX(-50%) scaleX(-1); } }
   }
+
+  /* all captions share one cell, so the box is always as tall as the longest one: no jumping */
+  .pipe-cap > div { grid-area: 1 / 1; visibility: hidden; }
+  .pipe-cap > div.on { visibility: visible; }
 </style>
 </head>
 <body>
@@ -924,10 +928,11 @@
   const cap = $('#pipe-cap'); const playBtn = $('#pipe-play');
   const BOUNDS = [[20, 160], [200, 340], [380, 520], [560, 700], [740, 900]];
   let active = 0, playing = !reduce, auto = 0;
+  cap.innerHTML = STAGES.map(st => '<div><b>' + st[0] + '</b>' + st[1] + '</div>').join('');
   function setStage(s) {
     active = s;
     stages.forEach((g, i) => g.classList.toggle('on', i === s));
-    cap.innerHTML = '<b>' + STAGES[s][0] + '</b>' + STAGES[s][1];
+    [...cap.children].forEach((d, i) => d.classList.toggle('on', i === s));
   }
   function setPlaying(p) { playing = p; playBtn.textContent = p ? 'pause' : 'play'; playBtn.setAttribute('aria-pressed', String(p)); }
   playBtn.addEventListener('click', () => setPlaying(!playing));
@@ -1010,14 +1015,13 @@
     const mid = ((a.left + a.right) / 2 + (b.left + b.right) / 2) / 2 - c.left;
     const shroomLeft = (a.left + a.right) < (b.left + b.right);
     // bump, then step back
-    kittySay('meow?', 1200);
+    kittySay('meow', 1600);
     const sOff = shroomLeft ? -44 : 44, kOff = -sOff;
     [shroom, kitty].forEach(el => { el.style.transition = 'translate .9s ease-in-out'; });
     setTimeout(() => { shroom.style.translate = sOff + 'px 0'; kitty.style.translate = kOff + 'px 0'; }, 250);
     // the garden grows
     const m = document.createElement('div'); m.className = 'meadow'; m.style.left = mid + 'px'; m.innerHTML = MEADOW;
     setTimeout(() => crtEl.appendChild(m), 700);
-    setTimeout(() => { kittySay('meow', 1600); }, 1900);
     setTimeout(() => { shroomSay('✿', 1400); }, 2700);
     // walk on, garden fades
     setTimeout(() => {
