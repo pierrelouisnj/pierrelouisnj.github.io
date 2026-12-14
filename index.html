@@ -358,6 +358,27 @@
     .term-btn { margin-left: auto; }
     html { scroll-padding-top: 100px; }
   }
+
+  .hero-grid h1 .kicker { display: block; font-size: 1.35rem; letter-spacing: .3em; line-height: 1; color: var(--rust); text-shadow: var(--glow-rust); margin: .25rem 0 .1rem; }
+  #name { display: block; }
+
+  /* ---------- Cat ---------- */
+  .kitty { position: absolute; bottom: 8px; left: 90%; z-index: 4; width: 34px; height: 34px; cursor: pointer; background: none; border: 0; padding: 0; }
+  .kitty svg { width: 34px; height: 34px; display: block; filter: drop-shadow(0 0 4px rgba(246,230,196,.45)); }
+  .kitty .say { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-family: var(--body); font-size: .75rem;
+    background: var(--screen); color: var(--cream); border: 1px solid var(--amber-dim); padding: .1rem .45rem; opacity: 0; transition: opacity .25s; pointer-events: none; }
+  .kitty.talk .say, .kitty:hover .say { opacity: 1; }
+  .kitty .tail { transform-box: fill-box; transform-origin: 50% 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .kitty { animation: prowl 38s linear infinite; }
+    .kitty svg { animation: hop .45s ease-in-out infinite alternate; }
+    .kitty .tail { animation: wag 1.2s ease-in-out infinite alternate; }
+    .kitty.happy svg { animation: dance .3s ease-in-out infinite alternate; }
+    @keyframes prowl { 0% { left: 88%; transform: scaleX(-1); } 49.9% { left: 4%; transform: scaleX(-1); } 50% { left: 4%; transform: scaleX(1); } 99.9% { left: 88%; transform: scaleX(1); } 100% { left: 88%; transform: scaleX(-1); } }
+    @keyframes wag { from { transform: rotate(-12deg); } to { transform: rotate(14deg); } }
+  }
+  @media (prefers-reduced-motion: reduce) { .kitty { left: auto; right: 8%; } }
+  .shroom.talk .say, .kitty.talk .say { opacity: 1; }
 </style>
 </head>
 <body>
@@ -415,7 +436,7 @@
   <div class="hero-grid">
     <div>
     <p class="prompt-line"><span class="prompt"><span class="host">nick@research</span>:<span class="path">~</span>$</span> whoami</p>
-    <h1 aria-label="noise and keys"><span id="name" aria-hidden="true">noise &amp; keys</span></h1>
+    <h1 aria-label="calibrated noise and keys"><span class="kicker" aria-hidden="true">calibrated</span><span id="name" aria-hidden="true">noise &amp; keys</span></h1>
     <p class="name-line">research by <b>Nick Pierrelouis, D.Sc.</b> <span class="tags">&middot; <span class="t-priv">privacy</span> &middot; <span class="t-pq">post-quantum</span></span></p>
     <div class="hero-tools">
       <div class="typer" aria-label="Research areas: differential privacy, healthcare machine learning, membership inference, post-quantum migration"><span aria-hidden="true">&gt; <span id="typer-text"></span><span class="caret"></span></span></div>
@@ -427,8 +448,8 @@
       </div>
       <div class="kex" id="kex" role="button" tabindex="0" aria-label="Post-quantum key exchange animation. Select to replay."></div>
     </div>
-    <p class="tagline">Cybersecurity researcher. I study what it takes to keep patient data private inside machine learning models, and how organizations should plan the move to post-quantum cryptography.</p>
-    <p class="creds">D.Sc. Cybersecurity, Marymount University &middot; CISSP &middot; Independent researcher, Virginia</p>
+    <p class="tagline">Cybersecurity researcher. I study what it takes for a model to learn from everyone without revealing anyone, and how the world should change its locks before quantum computers can pick them.</p>
+    <p class="creds">D.Sc. Cybersecurity, Marymount University &middot; CISSP &middot; Independent researcher</p>
     </div>
     <div class="avatar">
       <span class="initials" aria-hidden="true">NP</span>
@@ -739,6 +760,20 @@
       </g>
     </svg>
   </button>
+  <button class="kitty" id="kitty" type="button" aria-label="Pixel cat. Select to pet it.">
+    <span class="say" id="kitty-say">meow</span>
+    <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+      <g fill="#f6e6c4">
+        <g class="tail"><rect x="1" y="4" width="1" height="4"/><rect x="2" y="8" width="1" height="2"/></g>
+        <rect x="9" y="5" width="1" height="1"/><rect x="13" y="5" width="1" height="1"/>
+        <rect x="9" y="6" width="5" height="3"/>
+        <rect x="3" y="9" width="10" height="4"/>
+        <rect x="4" y="13" width="1" height="2"/><rect x="6" y="13" width="1" height="2"/><rect x="10" y="13" width="1" height="2"/><rect x="12" y="13" width="1" height="2"/>
+      </g>
+      <g fill="#1b1207"><rect x="10" y="7" width="1" height="1"/><rect x="12" y="7" width="1" height="1"/></g>
+      <rect x="11" y="8" width="1" height="1" fill="#ff7a4d"/>
+    </svg>
+  </button>
 </main>
 <div class="chin" aria-hidden="true"><span><span class="led"></span>PWR</span><span>PIERRELOUIS &middot; MODEL 2026</span></div>
 </div>
@@ -916,9 +951,28 @@
   let sayT, danceT;
   function shroomSay(text, ms = 2600) { say.textContent = text; shroom.classList.add('talk'); clearTimeout(sayT); sayT = setTimeout(() => shroom.classList.remove('talk'), ms); }
   function shroomDance(ms = 3000) { shroom.classList.add('dance'); clearTimeout(danceT); danceT = setTimeout(() => shroom.classList.remove('dance'), ms); }
-  const SHROOM_LINES = ['hi! try typing help', 'there are games in here', 'type: play', 'type: quantum', 'I like a little noise', 'I am fungi, not a bug'];
+  const SHROOM_LINES = ['hi! try typing help', 'have you met my cat?', 'there are games in here', 'type: play', 'type: quantum', 'I like a little noise', 'I am fungi, not a bug'];
   let si = 0;
   shroom.addEventListener('click', () => { shroomDance(); shroomSay(SHROOM_LINES[si++ % SHROOM_LINES.length]); });
+
+
+  /* ---- cat ---- */
+  const kitty = $('#kitty'), kSay = $('#kitty-say');
+  let kSayT, kHapT;
+  function kittySay(text, ms = 2400) { kSay.textContent = text; kitty.classList.add('talk'); clearTimeout(kSayT); kSayT = setTimeout(() => kitty.classList.remove('talk'), ms); }
+  function kittyHappy(ms = 2000) { kitty.classList.add('happy'); clearTimeout(kHapT); kHapT = setTimeout(() => kitty.classList.remove('happy'), ms); }
+  const KITTY_LINES = ['meow', 'mrrp?', 'purrrr', 'I sat on the keyboard. epsilon is 0 now', 'the mushroom is my friend', 'try typing: cat'];
+  let ki = 0;
+  kitty.addEventListener('click', () => { kittyHappy(); kittySay(KITTY_LINES[ki++ % KITTY_LINES.length]); });
+  if (!reduce) {
+    let lastMeet = 0;
+    setInterval(() => {
+      const a = shroom.getBoundingClientRect(), b = kitty.getBoundingClientRect();
+      if (Math.abs((a.left + a.right) / 2 - (b.left + b.right) / 2) < 26 && Date.now() - lastMeet > 9000) {
+        lastMeet = Date.now(); kittySay('♥', 1800); shroomDance(1600); kittyHappy(1600);
+      }
+    }, 200);
+  }
 
   /* ---- game window ---- */
   const modal = $('#modal'), mBody = $('#modal-body'), mTitle = $('#modal-title');
@@ -1087,6 +1141,9 @@
     let msg;
     if (cmd === 'help') msg = 'commands:\n  ls             list projects\n  open <name>    open a project (dissertation, paper, abstract, talks, book,\n                 experiments, review)\n  map            show the research map\n  iia            play the IIA animation\n  run            rerun the IIA experiment\n  contact        how to reach me\n  clear          clear this output\n  games          a few hidden games';
     else if (cmd === 'ls') msg = 'dissertation/  iia-framework.paper  balancing-privacy-utility.abstract\ntalks/  racing-the-quantum-threshold.book  experiments/  in-review/';
+    else if (cmd === 'cat' && !arg) { kittySay('meow'); kittyHappy(); msg = 'cat: missing file operand\n(the cat says meow)'; }
+    else if (cmd === 'pet' || cmd === 'meow') { kittySay(cmd === 'pet' ? 'purrrr' : 'meow?'); kittyHappy(); msg = cmd === 'pet' ? 'you pet the cat. it approves.' : 'the cat looks at you.'; }
+    else if (['open', 'cd', 'cat'].includes(cmd) && /^contact(\.txt)?$/.test(arg)) { scrollTo($('#contact')); msg = 'see contact.txt'; }
     else if (['open', 'cd', 'cat'].includes(cmd) && arg) { if (alias[arg]) { openProj(alias[arg]); msg = 'opening ' + arg + ' ...'; } else msg = arg + ': no such project. type ls'; }
     else if (cmd === 'map' || cmd === 'tree') { scrollTo($('#map-h')); msg = 'drawing map ...'; }
     else if (cmd === 'iia' || cmd === 'animate') { scrollTo($('#pipe-h')); setStage(0); setPlaying(true); msg = 'playing ./iia --animate'; }
