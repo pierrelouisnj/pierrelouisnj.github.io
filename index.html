@@ -364,7 +364,7 @@
 
   /* ---------- Cat ---------- */
   .kitty { position: absolute; bottom: 8px; left: 90%; z-index: 4; width: 34px; height: 34px; cursor: pointer; background: none; border: 0; padding: 0; }
-  .kitty svg { width: 34px; height: 34px; display: block; filter: drop-shadow(0 0 4px rgba(246,230,196,.45)); }
+  .kitty svg { width: 34px; height: 34px; display: block; filter: drop-shadow(0 0 1px rgba(246,230,196,.7)) drop-shadow(0 0 4px rgba(246,230,196,.25)); }
   .kitty .say { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-family: var(--body); font-size: .75rem;
     background: var(--screen); color: var(--cream); border: 1px solid var(--amber-dim); padding: .1rem .45rem; opacity: 0; transition: opacity .25s; pointer-events: none; }
   .kitty.talk .say, .kitty:hover .say { opacity: 1; }
@@ -379,6 +379,21 @@
   }
   @media (prefers-reduced-motion: reduce) { .kitty { left: auto; right: 8%; } }
   .shroom.talk .say, .kitty.talk .say { opacity: 1; }
+
+  /* ---------- Meeting garden ---------- */
+  .meadow { position: absolute; bottom: 8px; width: 104px; height: 39px; z-index: 3; pointer-events: none; transform: translateX(-50%); transition: opacity .8s, transform .8s; transform-origin: 50% 100%; }
+  .meadow svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 3px rgba(255,170,40,.4)); }
+  .meadow g { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); animation: grow .8s steps(6) forwards; animation-delay: var(--d); }
+  @keyframes grow { to { transform: scaleY(1); } }
+  .meadow.wilt { opacity: 0; transform: translateX(-50%) scaleY(.15); }
+
+  /* keep speech bubbles readable when a character turns around */
+  @media (prefers-reduced-motion: no-preference) {
+    .shroom .say { animation: unflipWalk 46s linear infinite; }
+    .kitty .say { animation: unflipProwl 38s linear infinite; }
+    @keyframes unflipWalk { 0%, 49.9% { transform: translateX(-50%) scaleX(1); } 50%, 99.9% { transform: translateX(-50%) scaleX(-1); } 100% { transform: translateX(-50%) scaleX(1); } }
+    @keyframes unflipProwl { 0%, 49.9% { transform: translateX(-50%) scaleX(-1); } 50%, 99.9% { transform: translateX(-50%) scaleX(1); } 100% { transform: translateX(-50%) scaleX(-1); } }
+  }
 </style>
 </head>
 <body>
@@ -763,15 +778,15 @@
   <button class="kitty" id="kitty" type="button" aria-label="Pixel cat. Select to pet it.">
     <span class="say" id="kitty-say">meow</span>
     <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-      <g fill="#f6e6c4">
+      <g fill="#5c5c5c">
         <g class="tail"><rect x="1" y="4" width="1" height="4"/><rect x="2" y="8" width="1" height="2"/></g>
         <rect x="9" y="5" width="1" height="1"/><rect x="13" y="5" width="1" height="1"/>
         <rect x="9" y="6" width="5" height="3"/>
         <rect x="3" y="9" width="10" height="4"/>
         <rect x="4" y="13" width="1" height="2"/><rect x="6" y="13" width="1" height="2"/><rect x="10" y="13" width="1" height="2"/><rect x="12" y="13" width="1" height="2"/>
       </g>
-      <g fill="#1b1207"><rect x="10" y="7" width="1" height="1"/><rect x="12" y="7" width="1" height="1"/></g>
-      <rect x="11" y="8" width="1" height="1" fill="#ff7a4d"/>
+      <g fill="#0a0a0a"><rect x="10" y="7" width="1" height="1"/><rect x="12" y="7" width="1" height="1"/></g>
+      <rect x="11" y="8" width="1" height="1" fill="#b8472a"/>
     </svg>
   </button>
 </main>
@@ -964,14 +979,63 @@
   const KITTY_LINES = ['meow', 'mrrp?', 'purrrr', 'I sat on the keyboard. epsilon is 0 now', 'the mushroom is my friend', 'try typing: cat'];
   let ki = 0;
   kitty.addEventListener('click', () => { kittyHappy(); kittySay(KITTY_LINES[ki++ % KITTY_LINES.length]); });
+  /* ---- when they meet: step back, a little garden grows, then they walk on ---- */
+  const crtEl = $('#main');
+  const MEADOW = '<svg viewBox="0 0 32 12" shape-rendering="crispEdges" aria-hidden="true">' +
+    '<g style="--d:0s" fill="#a8783a"><rect x="0" y="10" width="1" height="2"/><rect x="2" y="9" width="1" height="3"/><rect x="4" y="10" width="1" height="2"/><rect x="11" y="9" width="1" height="3"/><rect x="13" y="10" width="1" height="2"/><rect x="19" y="9" width="1" height="3"/><rect x="21" y="10" width="1" height="2"/><rect x="27" y="9" width="1" height="3"/><rect x="29" y="10" width="1" height="2"/><rect x="31" y="9" width="1" height="3"/></g>' +
+    '<g style="--d:.35s"><rect x="7" y="5" width="1" height="7" fill="#a8783a"/><rect x="7" y="2" width="1" height="1" fill="#ff7a4d"/><rect x="6" y="3" width="3" height="1" fill="#ff7a4d"/><rect x="7" y="3" width="1" height="1" fill="#ffd590"/><rect x="7" y="4" width="1" height="1" fill="#ff7a4d"/><rect x="8" y="7" width="1" height="1" fill="#a8783a"/></g>' +
+    '<g style="--d:.7s"><rect x="16" y="3" width="1" height="9" fill="#a8783a"/><rect x="16" y="0" width="1" height="1" fill="#f6e6c4"/><rect x="15" y="1" width="3" height="1" fill="#f6e6c4"/><rect x="16" y="1" width="1" height="1" fill="#ffb547"/><rect x="16" y="2" width="1" height="1" fill="#f6e6c4"/><rect x="15" y="6" width="1" height="1" fill="#a8783a"/></g>' +
+    '<g style="--d:1.05s"><rect x="24" y="6" width="1" height="6" fill="#a8783a"/><rect x="24" y="3" width="1" height="1" fill="#7fd0dd"/><rect x="23" y="4" width="3" height="1" fill="#7fd0dd"/><rect x="24" y="4" width="1" height="1" fill="#ffd590"/><rect x="24" y="5" width="1" height="1" fill="#7fd0dd"/><rect x="25" y="8" width="1" height="1" fill="#a8783a"/></g>' +
+    '</svg>';
+  let meeting = false;
+  const WALK_ANIMS = ['walk', 'prowl', 'unflipWalk', 'unflipProwl'];
+  const walkers = () => [...shroom.getAnimations({ subtree: true }), ...kitty.getAnimations({ subtree: true })].filter(a => WALK_ANIMS.includes(a.animationName));
+  // Move a walker's animation clock so its path passes through where it now stands,
+  // then drop the temporary offset. firstHalfRight: does it walk right during the first half?
+  function bake(el, names, dur, firstHalfRight, span, px) {
+    const anims = el.getAnimations({ subtree: true }).filter(a => names.includes(a.animationName));
+    if (!anims.length) { el.style.translate = ''; return; }
+    const t = anims[0].currentTime % dur, p = t / dur;
+    const v = span * crtEl.clientWidth / (0.499 * dur);
+    const right = (p < 0.499) === firstHalfRight;
+    let nt = (t + px / (right ? v : -v)) % dur; if (nt < 0) nt += dur;
+    el.style.transition = 'none'; el.style.translate = '';
+    anims.forEach(a => { a.currentTime = nt; });
+    void el.offsetWidth;
+  }
+  function meet() {
+    if (meeting || reduce) return; meeting = true;
+    walkers().forEach(a => a.pause());
+    const c = crtEl.getBoundingClientRect(), a = shroom.getBoundingClientRect(), b = kitty.getBoundingClientRect();
+    const mid = ((a.left + a.right) / 2 + (b.left + b.right) / 2) / 2 - c.left;
+    const shroomLeft = (a.left + a.right) < (b.left + b.right);
+    // bump, then step back
+    kittySay('meow?', 1200);
+    const sOff = shroomLeft ? -44 : 44, kOff = -sOff;
+    [shroom, kitty].forEach(el => { el.style.transition = 'translate .9s ease-in-out'; });
+    setTimeout(() => { shroom.style.translate = sOff + 'px 0'; kitty.style.translate = kOff + 'px 0'; }, 250);
+    // the garden grows
+    const m = document.createElement('div'); m.className = 'meadow'; m.style.left = mid + 'px'; m.innerHTML = MEADOW;
+    setTimeout(() => crtEl.appendChild(m), 700);
+    setTimeout(() => { kittySay('meow', 1600); }, 1900);
+    setTimeout(() => { shroomSay('✿', 1400); }, 2700);
+    // walk on, garden fades
+    setTimeout(() => {
+      m.classList.add('wilt');
+      // continue walking from where each one stands (no snap back)
+      bake(shroom, ['walk', 'unflipWalk'], 46000, true, .91, sOff);
+      bake(kitty, ['prowl', 'unflipProwl'], 38000, false, .84, kOff);
+      walkers().forEach(an => an.play());
+      setTimeout(() => { m.remove(); }, 900);
+      setTimeout(() => { meeting = false; }, 6000);
+    }, 4800);
+  }
   if (!reduce) {
-    let lastMeet = 0;
     setInterval(() => {
+      if (meeting) return;
       const a = shroom.getBoundingClientRect(), b = kitty.getBoundingClientRect();
-      if (Math.abs((a.left + a.right) / 2 - (b.left + b.right) / 2) < 26 && Date.now() - lastMeet > 9000) {
-        lastMeet = Date.now(); kittySay('♥', 1800); shroomDance(1600); kittyHappy(1600);
-      }
-    }, 200);
+      if (Math.abs((a.left + a.right) / 2 - (b.left + b.right) / 2) < 26) meet();
+    }, 150);
   }
 
   /* ---- game window ---- */
@@ -1142,6 +1206,7 @@
     if (cmd === 'help') msg = 'commands:\n  ls             list projects\n  open <name>    open a project (dissertation, paper, abstract, talks, book,\n                 experiments, review)\n  map            show the research map\n  iia            play the IIA animation\n  run            rerun the IIA experiment\n  contact        how to reach me\n  clear          clear this output\n  games          a few hidden games';
     else if (cmd === 'ls') msg = 'dissertation/  iia-framework.paper  balancing-privacy-utility.abstract\ntalks/  racing-the-quantum-threshold.book  experiments/  in-review/';
     else if (cmd === 'cat' && !arg) { kittySay('meow'); kittyHappy(); msg = 'cat: missing file operand\n(the cat says meow)'; }
+    else if (cmd === 'garden' || cmd === 'flowers') { if (reduce) msg = 'the garden is resting (reduced motion is on).'; else { meet(); msg = 'something is growing down there...'; } }
     else if (cmd === 'pet' || cmd === 'meow') { kittySay(cmd === 'pet' ? 'purrrr' : 'meow?'); kittyHappy(); msg = cmd === 'pet' ? 'you pet the cat. it approves.' : 'the cat looks at you.'; }
     else if (['open', 'cd', 'cat'].includes(cmd) && /^contact(\.txt)?$/.test(arg)) { scrollTo($('#contact')); msg = 'see contact.txt'; }
     else if (['open', 'cd', 'cat'].includes(cmd) && arg) { if (alias[arg]) { openProj(alias[arg]); msg = 'opening ' + arg + ' ...'; } else msg = arg + ': no such project. type ls'; }
